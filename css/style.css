@@ -920,3 +920,11 @@ body:not(.is-open) .fab-wrap { opacity: 0; visibility: hidden; }
 p, figcaption, address { text-wrap: pretty; }
 h1, h2, h3, .sp__hi, .sp__intro, .house__text p, .message__hi { text-wrap: balance; }
 .sp__intro em { display: block; text-wrap: balance; }
+
+/* Small visitor counter in the footer */
+.footer__visits { display: inline-flex; align-items: center; gap: 7px; margin-top: 18px; padding: 4px 12px; border-radius: 999px;
+  border: 1px solid rgba(201,162,74,.4); background: rgba(0,0,0,.18); color: var(--beige); font-size: 14px; letter-spacing: .04em; }
+.footer__visits[hidden] { display: none; }
+.footer__visits svg { width: 15px; height: 15px; color: var(--gold-soft); flex: none; }
+.footer__visits b { color: var(--gold-soft); font-variant-numeric: lining-nums tabular-nums; }
+.footer__visits [lang="hi"] { font-size: 13px; }

@@ -177,5 +177,9 @@ window.weddingConfig = {
      To use your own licensed track instead, set src: "assets/music/your-track.mp3". */
   music: { src: "", generated: true },
 
-  footer: { tagline: "With love, blessings & togetherness", familyHi: "पाण्डेय परिवार", familyEn: "Pandey Pariwar" }
+  footer: { tagline: "With love, blessings & togetherness", familyHi: "पाण्डेय परिवार", familyEn: "Pandey Pariwar" },
+
+  /* Small visitor counter in the footer (free Abacus counter API, no cookies / no tracking).
+     Each browser is counted once. Set `namespace: ""` to switch it off. */
+  visitorCounter: { api: "https://abacus.jasoncameron.dev", namespace: "vp-shubh-vivah-2027", key: "visits" }
 };

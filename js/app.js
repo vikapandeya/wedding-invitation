@@ -408,6 +408,7 @@
         <p class="footer__tag">“${C.footer.tagline}”</p>
         ${A.divider()}
         <p class="footer__fam"><span class="hi">${C.footer.familyHi}</span><span class="en">${C.footer.familyEn}</span></p>
+        <p class="footer__visits" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span><b></b> <span lang="hi">आगंतुक</span> · visitors</span></p>
       </div>`;
   }
 
@@ -670,6 +671,23 @@
       if (pcLastFocus) pcLastFocus.focus({ preventScroll: true });
     }
     $$("[data-pc-open]").forEach((b) => b.addEventListener("click", openPc));
+
+    // Visitor counter — counts each browser once; never counts local test runs
+    const VC = C.visitorCounter, vcEl = $(".footer__visits");
+    if (VC && VC.namespace && vcEl && window.fetch) {
+      const local = /^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(location.hostname) || location.protocol === "file:";
+      const counted = store.get("vp-visit-counted") === "1";
+      const op = local || counted ? "get" : "hit";
+      fetch(`${VC.api}/${op}/${encodeURIComponent(VC.namespace)}/${encodeURIComponent(VC.key)}`, { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+        .then((d) => {
+          if (op === "hit") store.set("vp-visit-counted", "1");
+          if (typeof d.value !== "number" || d.value < 1) return;
+          $("b", vcEl).textContent = d.value.toLocaleString("en-IN");
+          vcEl.hidden = false;
+        })
+        .catch(() => {}); // counter is optional — stay hidden if the service is unreachable
+    }
     // Share the video file itself where the phone supports it, otherwise download it
     const sv = $("[data-share-video]");
     if (sv) sv.addEventListener("click", async () => {
