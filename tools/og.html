@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- Template for assets/og-image.jpg (1200×630 link preview). Regenerate with: node tools/render.js -->
+<html lang="hi"><head><meta charset="utf-8"><title>OG Image</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=Noto+Serif+Devanagari:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  body { margin: 0; padding: 0; background: #5B0F18; width: 1200px; height: 630px; overflow: hidden; }
+  .og { position: relative; width: 1200px; height: 630px; display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; padding: 60px 60px 30px; box-sizing: border-box; color: #FFF8E8; overflow: hidden;
+    background: radial-gradient(ellipse at 30% 20%, rgba(201,162,74,.22), transparent 60%), linear-gradient(160deg, #741522, #5B0F18 60%, #3d0a10); }
+  .frame { position: absolute; inset: 0; border: 2px solid #C9A24A; outline: 1px solid rgba(201,162,74,.5); outline-offset: -14px; pointer-events: none; }
+  .frame .corner { width: 70px; height: 70px; } .frame .corner--tl { top: 10px; left: 10px; } .frame .corner--tr { top: 10px; right: 10px; } .frame .corner--bl { bottom: 10px; left: 10px; } .frame .corner--br { bottom: 10px; right: 10px; }
+  .toran { left: 0; right: 0; animation: none; }
+  .l { text-align: center; } .ganesha { width: 100px; height: 100px; margin: 0 auto 4px; }
+  .invocation { font-size: 21px; }
+  .n { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 4px 0; }
+  .n .script { font-size: 92px; line-height: 1.15; padding: 0 .12em; animation: none; } .n .h { font-size: 32px; }
+  .t { font-family: var(--f-hi); font-size: 25px; color: #E2C77A; }
+  .d { font-size: 56px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; margin-top: 4px; animation: none; }
+  .s { font-size: 23px; color: #E8D8B5; letter-spacing: .06em; }
+  .r svg { width: 100%; }
+</style></head>
+<body><div class="og" id="og"></div>
+<script src="../js/config.js"></script><script src="../js/icons.js"></script>
+<script>
+  const C = weddingConfig, A = ART, w = C.events.find(e => e.id === "wedding");
+  document.getElementById("og").innerHTML = `
+    <svg class="svg-defs" aria-hidden="true"><defs>
+      <linearGradient id="g-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9A7628"/><stop offset=".3" stop-color="#E2C77A"/><stop offset=".5" stop-color="#C9A24A"/><stop offset=".72" stop-color="#F3E2A9"/><stop offset="1" stop-color="#A9842F"/></linearGradient>
+      <radialGradient id="g-glow"><stop offset="0" stop-color="#F7C35A" stop-opacity=".55"/><stop offset="1" stop-color="#F7C35A" stop-opacity="0"/></radialGradient></defs></svg>
+    <div class="toran" style='background-image:${A.toranTile()}'></div>
+    <div class="frame">${A.corners()}</div>
+    <div class="l">${A.ganesha()}<p class="invocation">${C.invocation}</p>
+      <p class="n"><span class="script foil">${C.groom.name}</span><span class="h">❤️</span><span class="script foil">${C.bride.name}</span></p>
+      <p class="t">शुभ विवाह · Wedding Invitation</p>
+      <p class="d foil">${w.dateEn}</p><p class="s">${w.dayEn} · ${w.dayHi} · ${w.venueEn}, Aurangabad</p></div>
+    <div class="r">${A.mandap()}</div>`;
+</script>
+</body></html>

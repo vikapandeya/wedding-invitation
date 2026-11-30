@@ -1,0 +1,187 @@
+<!doctype html>
+<!-- Tri-fold invitation card template (1600×1024 CSS px).
+     Rendered by tools/render.js into:
+       assets/invitation-card.jpg          generic card ("सम्माननीय अतिथि")
+       assets/invitation-card-preview.jpg  small preview for the website
+       assets/card-base.jpg + card-meta.json  blank name plate for personalised cards
+     All text comes from js/config.js. Modes: ?blank (empty name plate) -->
+<html lang="hi"><head><meta charset="utf-8"><title>Invitation Card</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Great+Vibes&family=Noto+Serif+Devanagari:wght@400;500;600;700;800&display=swap">
+<style>
+  :root { --maroon:#5B0F18; --burg:#741522; --ivory:#FFF8E8; --gold:#C9A24A; --gold-l:#F3E2A9; --ink:#3a1a12;
+    --foil: linear-gradient(100deg,#9A7628 0%,#C9A24A 20%,#F3E2A9 38%,#C9A24A 55%,#A9842F 72%,#E2C77A 88%,#B8902F 100%);
+    --hi:"Noto Serif Devanagari",serif; --en:"Cormorant Garamond",Georgia,serif; --sc:"Great Vibes",cursive; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { width: 1600px; height: 1024px; overflow: hidden; background: #3d0a10; font-family: var(--en); color: var(--ink); font-variant-numeric: lining-nums; }
+  .svg-defs { position: absolute; width: 0; height: 0; }
+  .card { display: grid; grid-template-columns: 524px 1fr 524px; gap: 6px; padding: 8px; width: 1600px; height: 1024px;
+    background: linear-gradient(135deg,#8a6a1f,#e9cf86 30%,#b8902f 50%,#f3e2a9 70%,#9a7628); }
+  .panel { position: relative; overflow: hidden; border-radius: 6px; text-align: center; }
+  .arch { position: absolute; inset: 12px; border: 2px solid var(--gold); border-radius: 230px 230px 12px 12px / 92px 92px 12px 12px; pointer-events: none; z-index: 1; }
+  .arch::after { content: ""; position: absolute; inset: 5px; border: 1px solid rgba(201,162,74,.55); border-radius: inherit; }
+  .foil { background: var(--foil); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .ico { width: 15px; height: 15px; display: inline-block; vertical-align: -2px; }
+
+  /* ---------- LEFT (maroon) ---------- */
+  .left { color: var(--ivory); padding: 30px 34px 0;
+    background-color: var(--maroon);
+    background-image: radial-gradient(ellipse at 50% 12%, rgba(201,162,74,.3), transparent 55%), radial-gradient(ellipse at 50% 100%, rgba(0,0,0,.35), transparent 60%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23C9A24A' stroke-opacity='.14'%3E%3Cpath d='M32 14 C26 22 26 28 32 32 C38 28 38 22 32 14Z M32 50 C26 42 26 36 32 32 C38 36 38 42 32 50Z M14 32 C22 26 28 26 32 32 C28 38 22 38 14 32Z M50 32 C42 26 36 26 32 32 C36 38 42 38 50 32Z'/%3E%3C/g%3E%3C/svg%3E"); }
+  .lantern { position: absolute; top: 0; width: 40px; z-index: 2; filter: drop-shadow(0 0 10px rgba(247,195,90,.6)); }
+  .lantern--a { left: 30px; } .lantern--b { right: 30px; } .lantern--c { left: 74px; top: -24px; width: 34px; } .lantern--d { right: 74px; top: -24px; width: 34px; }
+  .left .ganesha { width: 74px; height: 74px; margin: 6px auto 0; display: block; }
+  .inv { font-family: var(--hi); color: var(--gold); font-size: 16px; margin-top: 2px; }
+  .ttl { font-family: var(--hi); font-weight: 800; font-size: 44px; line-height: 1.3; margin-top: 2px; }
+  .ttl-en { font-family: var(--en); font-style: italic; font-weight: 700; font-size: 30px; color: var(--gold-l); line-height: 1; }
+  .divider { width: 230px; margin: 8px auto 10px; display: block; }
+  .plate { position: relative; margin: 0 6px; padding: 10px 16px 10px; background: linear-gradient(180deg,#FFFDF5,#F6EBD2); color: var(--maroon);
+    border: 2px solid var(--gold); outline: 1px solid rgba(201,162,74,.6); outline-offset: 3px; border-radius: 60px / 40px; box-shadow: 0 10px 24px -12px rgba(0,0,0,.6), inset 0 1px 0 #fff; }
+  .plate .dear { font-family: var(--hi); font-size: 15px; font-weight: 600; color: #8a6a1f; letter-spacing: .02em; }
+  .plate .dear span { font-family: var(--en); font-style: italic; font-size: 16px; }
+  #guest-slot { height: 68px; display: flex; align-items: center; justify-content: center; font-family: var(--hi); font-weight: 700; font-size: 34px; color: var(--maroon); line-height: 1.1; }
+  .blank #guest-slot { color: transparent; border-bottom: 1px dashed rgba(201,162,74,0); }
+  .plate .inv-l { font-family: var(--hi); font-size: 15.5px; font-weight: 600; color: var(--burg); }
+  .plate .inv-e { font-style: italic; font-size: 15.5px; color: var(--ink); line-height: 1.2; }
+  .ev { position: relative; margin: 26px 2px 0; padding: 20px 10px 8px; background: linear-gradient(180deg,#FFFDF5,#F3E6C8); color: var(--maroon); border: 2px solid var(--gold); border-radius: 12px; box-shadow: 0 12px 24px -14px rgba(0,0,0,.6); }
+  .ribbon { position: absolute; top: -17px; left: 50%; transform: translateX(-50%); white-space: nowrap; padding: 3px 22px; border-radius: 999px; background: linear-gradient(180deg,var(--burg),var(--maroon)); border: 1.5px solid var(--gold); color: var(--ivory); font-family: var(--hi); font-weight: 600; font-size: 17px; box-shadow: 0 4px 10px -4px rgba(0,0,0,.6); }
+  .ribbon i { font-family: var(--en); font-weight: 600; font-size: 17px; color: var(--gold-l); }
+  .ev-row { display: grid; grid-template-columns: 220px 1fr; align-items: center; gap: 10px; }
+  .ev-row img { width: 220px; height: auto; display: block; }
+  .ev-date { text-align: left; font-family: var(--hi); font-weight: 700; font-size: 19px; line-height: 1.35; color: var(--maroon); }
+  .ev-date .ico { color: var(--burg); margin-right: 4px; }
+  .ev-date small { display: block; font-size: 15px; font-weight: 600; color: var(--burg); }
+  .ev-date em { display: block; font-family: var(--en); font-weight: 700; font-size: 18px; color: var(--ink); }
+  .ev-venue { margin-top: 4px; font-family: var(--hi); font-size: 16px; font-weight: 600; color: var(--maroon); }
+  .ev-venue b { font-family: var(--en); font-style: italic; font-size: 19px; }
+  .elephants { position: absolute; left: 14px; right: 14px; bottom: 14px; width: calc(100% - 28px); border-radius: 0 0 10px 10px; }
+
+  /* ---------- MIDDLE & RIGHT (ivory) ---------- */
+  .ivory { background: radial-gradient(ellipse at 50% 40%, #FFFDF5, #FBF1DC 70%, #F3E3C0);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .3 0 0 0 0 .14 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"), radial-gradient(ellipse at 50% 40%, #FFFDF5, #FBF1DC 70%, #F3E3C0); }
+  .flw { position: absolute; width: 150px; z-index: 2; }
+  .flw--a { top: 0; left: 0; } .flw--b { top: 0; right: 0; } .flw--c { bottom: 0; left: 0; width: 120px; } .flw--d { bottom: 0; right: 0; width: 120px; }
+  .mid { padding: 22px 26px 0; }
+  .mid .ganesha { width: 66px; height: 66px; margin: 0 auto; display: block; }
+  .shloka { font-family: var(--hi); font-size: 14.5px; font-weight: 600; color: var(--burg); line-height: 1.6; max-width: 330px; margin: 2px auto 0; }
+  .msg-hi { font-family: var(--hi); font-size: 16px; font-weight: 600; color: var(--maroon); line-height: 1.65; margin: 8px auto 0; max-width: 470px; }
+  .msg-en { font-style: italic; font-weight: 600; font-size: 17px; color: var(--burg); line-height: 1.3; margin: 6px auto 0; max-width: 470px; }
+  .names { display: grid; grid-template-columns: 1fr 120px 1fr; align-items: center; margin: 12px 0 6px; }
+  .nm-hi { font-family: var(--hi); font-weight: 800; font-size: 38px; color: var(--maroon); line-height: 1.15; }
+  .nm-hi2 { font-family: var(--hi); font-weight: 600; font-size: 20px; color: var(--burg); }
+  .nm-en { font-weight: 700; font-style: italic; font-size: 28px; color: var(--maroon); line-height: 1; margin-top: 2px; }
+  .nm-en2 { font-weight: 700; font-style: italic; font-size: 20px; color: var(--burg); }
+  .medal { position: relative; width: 120px; height: 120px; display: grid; place-items: center; }
+  .medal .laurel { position: absolute; inset: -6px; width: 132px; height: 132px; }
+  .medal .core { width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 40% 30%, #8a1d2b, var(--maroon)); border: 3px solid var(--gold); box-shadow: 0 0 0 2px #FFF8E8, 0 0 0 4px rgba(201,162,74,.7), 0 8px 18px -6px rgba(91,15,24,.7); }
+  .medal .core span { font-family: var(--en); font-weight: 700; font-size: 34px; letter-spacing: -.02em; }
+  .fams { display: grid; grid-template-columns: 1fr 1px 1fr; gap: 12px; text-align: center; }
+  .fams .sep { background: linear-gradient(180deg, transparent, var(--gold), transparent); }
+  .pill { display: inline-block; padding: 2px 16px; border-radius: 999px; background: linear-gradient(180deg,var(--burg),var(--maroon)); color: var(--ivory); border: 1.5px solid var(--gold); font-family: var(--hi); font-weight: 600; font-size: 14.5px; }
+  .pill i { font-family: var(--en); font-weight: 600; font-size: 15px; color: var(--gold-l); }
+  .rel { font-weight: 700; font-style: italic; font-size: 17px; color: var(--maroon); margin-top: 7px; }
+  .rel span { font-family: var(--hi); font-style: normal; font-size: 15px; }
+  .fh { font-family: var(--hi); font-weight: 600; font-size: 14.5px; color: var(--ink); line-height: 1.45; }
+  .fe { font-style: italic; font-weight: 600; font-size: 14.5px; color: var(--burg); line-height: 1.2; }
+  .addr { margin-top: 7px; padding-top: 6px; border-top: 1px dashed rgba(201,162,74,.8); font-family: var(--hi); font-size: 12.5px; line-height: 1.5; color: var(--ink); }
+  .addr em { display: block; font-family: var(--en); font-size: 13px; font-weight: 600; line-height: 1.25; margin-top: 3px; }
+  .couple { position: absolute; left: 50%; bottom: 0; width: 270px; transform: translateX(-50%); }
+
+  .right { padding: 70px 30px 0; }
+  .right .lantern { top: 0; width: 34px; }
+  .rt { display: inline-block; padding: 6px 34px 8px; border-radius: 999px; background: linear-gradient(180deg,var(--burg),var(--maroon)); border: 2px solid var(--gold); box-shadow: 0 0 0 3px #FFF8E8, 0 0 0 4.5px rgba(201,162,74,.7), 0 10px 20px -10px rgba(91,15,24,.8); }
+  .rt b { display: block; font-family: var(--hi); font-weight: 700; font-size: 28px; color: var(--ivory); line-height: 1.3; }
+  .rt i { display: block; font-family: var(--en); font-weight: 600; font-size: 20px; color: var(--gold-l); line-height: 1; }
+  .rows { display: grid; gap: 9px; margin-top: 18px; }
+  .row { display: grid; grid-template-columns: 78px 1fr 1px 182px; align-items: center; gap: 10px; padding: 6px 12px 6px 8px; background: linear-gradient(180deg,#FFFDF5,#F7ECD3); border: 1.5px solid var(--gold); border-radius: 12px; box-shadow: 0 6px 14px -10px rgba(91,15,24,.6), inset 0 1px 0 #fff; text-align: left; }
+  .row img { width: 78px; height: 58px; object-fit: contain; }
+  .row .sep { align-self: stretch; background: rgba(201,162,74,.7); }
+  .rn b { display: block; font-family: var(--hi); font-weight: 700; font-size: 21px; color: var(--maroon); line-height: 1.3; }
+  .rn i { font-family: var(--en); font-weight: 700; font-size: 17px; color: var(--burg); }
+  .rd { font-family: var(--hi); font-weight: 700; font-size: 16.5px; color: var(--maroon); line-height: 1.35; }
+  .rd .ico { color: var(--burg); margin-right: 3px; }
+  .rd small { display: block; font-size: 13px; font-weight: 600; color: var(--ink); }
+  .rd small i { font-family: var(--en); font-size: 14px; }
+  .rd .v { font-size: 13px; color: var(--burg); }
+  .rd .v b { font-family: var(--en); font-style: italic; font-size: 15px; }
+  .row--main { background: linear-gradient(180deg,#fff6e0,#f3dfb4); border-width: 2px; box-shadow: 0 0 0 3px rgba(201,162,74,.25), 0 10px 20px -10px rgba(91,15,24,.7); }
+  .row--main .rd .d { display: inline-block; padding: 1px 10px; border-radius: 8px; background: linear-gradient(180deg,var(--burg),var(--maroon)); color: #F3E2A9; border: 1px solid var(--gold); }
+  .box { position: relative; margin: 30px 34px 0; padding: 18px 12px 10px; border: 2px solid var(--gold); border-radius: 40px / 30px; background: linear-gradient(180deg,#FFFDF5,#F7ECD3); box-shadow: 0 8px 18px -12px rgba(91,15,24,.6); }
+  .box .ribbon { font-size: 16px; }
+  .box .t1 { font-family: var(--hi); font-weight: 700; font-size: 19px; color: var(--maroon); }
+  .box .t2 { font-weight: 700; font-size: 17px; color: var(--ink); }
+  .box .f1 { font-family: var(--hi); font-weight: 800; font-size: 32px; color: var(--maroon); line-height: 1.25; }
+  .box .f2 { font-weight: 700; font-style: italic; font-size: 26px; color: var(--burg); line-height: 1; }
+</style></head>
+<body>
+<svg class="svg-defs" aria-hidden="true"><defs>
+  <linearGradient id="g-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9A7628"/><stop offset=".3" stop-color="#E2C77A"/><stop offset=".5" stop-color="#C9A24A"/><stop offset=".72" stop-color="#F3E2A9"/><stop offset="1" stop-color="#A9842F"/></linearGradient>
+  <linearGradient id="g-red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a1d2b"/><stop offset=".5" stop-color="#B3243A"/><stop offset="1" stop-color="#5B0F18"/></linearGradient>
+  <radialGradient id="g-glow"><stop offset="0" stop-color="#F7C35A" stop-opacity=".55"/><stop offset="1" stop-color="#F7C35A" stop-opacity="0"/></radialGradient></defs></svg>
+<div class="card" id="card"></div>
+<script src="../js/config.js"></script><script src="../js/icons.js"></script>
+<script>
+  const C = weddingConfig, A = ART, E = Object.fromEntries(C.events.map(e => [e.id, e]));
+  const G = C.families.groom, B = C.families.bride, art = (n) => `../assets/art/${n}.webp`;
+  if (/[?&]blank\b/.test(location.search)) document.body.classList.add("blank");
+  const evBox = (e, img) => `
+    <div class="ev"><span class="ribbon">${e.nameHi} / <i>${e.nameEn}</i></span>
+      <div class="ev-row"><img src="${art(img)}" alt="">
+        <div class="ev-date">${A.icon("events")} ${e.dateHi}<small>(${e.dayHi})</small><em>${e.dateEn}</em><small style="font-family:var(--en);font-size:16px">(${e.dayEn})</small></div></div>
+      <p class="ev-venue">${A.icon("pin")} स्थान / Venue : ${e.venueHi} <b>(${e.venueEn})</b></p></div>`;
+  const fam = (f) => `
+    <div><span class="pill">${f.titleHi} / <i>${f.titleEn}</i></span>
+      ${f.generations.map(g => `<p class="rel">${g.labelEn} <span>(${g.labelHi})</span></p><p class="fh">${g.hi}</p><p class="fe">(${g.en})</p>`).join("")}
+      <p class="addr">${f.addressHi.join(" ")}<em>(${f.addressEn.join(" ")})</em></p></div>`;
+  const row = (e) => `
+    <div class="row${e.highlight ? " row--main" : ""}"><img src="${art("icon-" + e.id)}" alt="">
+      <div class="rn"><b>${e.nameHi}</b><i>${e.nameEn}</i></div><span class="sep"></span>
+      <div class="rd">${A.icon("events")}<span class="d">${e.dateHi}</span><small>(${e.dayHi} / <i>${e.dayEn}</i>)</small>
+        ${e.venueHi ? `<span class="v">स्थान / Venue : ${e.venueHi} <b>(${e.venueEn})</b></span>` : ""}</div></div>`;
+
+  document.getElementById("card").innerHTML = `
+  <section class="panel left">
+    <img class="lantern lantern--a" src="${art("lantern")}" alt=""><img class="lantern lantern--b" src="${art("lantern")}" alt="">
+    <div class="arch"></div>
+    ${A.ganesha()}
+    <p class="inv">${C.invocation}</p>
+    <h1 class="ttl foil">शुभ विवाह निमंत्रण</h1>
+    <p class="ttl-en">Wedding Invitation</p>
+    ${A.divider()}
+    <div class="plate">
+      <p class="dear">आदरणीय · <span>Dear</span></p>
+      <div id="guest-slot">सम्माननीय अतिथि</div>
+      <p class="inv-l">सपरिवार सादर आमंत्रित हैं</p>
+      <p class="inv-e">You and your family are cordially invited</p>
+    </div>
+    ${evBox(E.tilak, "house-tilak")}
+    ${evBox(E.wedding, "house-wedding")}
+    <img class="elephants" src="${art("elephants")}" alt="">
+  </section>
+
+  <section class="panel ivory mid">
+    <img class="flw flw--a" src="${art("flowers-a")}" alt=""><img class="flw flw--b" src="${art("flowers-b")}" alt="">
+    <div class="arch"></div>
+    ${A.ganesha().split("url(#g-gold)").join("url(#g-red)")}
+    <p class="shloka">मङ्गलम् भगवान विष्णुः मङ्गलम् गरुडध्वजः ।<br>मङ्गलम् पुण्डरीकाक्षः मङ्गलाय तनो हरिः ॥</p>
+    <p class="msg-hi">${C.message.hi}</p>
+    <p class="msg-en">${C.message.en}</p>
+    <div class="names">
+      <div><p class="nm-hi">${C.groom.nameHi}</p><p class="nm-hi2">(${C.groom.nicknameHi})</p><p class="nm-en">${C.groom.name}</p><p class="nm-en2">(${C.groom.nickname})</p></div>
+      <div class="medal">${A.laurel()}<div class="core"><span class="foil">${C.monogram}</span></div></div>
+      <div><p class="nm-hi">${C.bride.nameHi}</p><p class="nm-hi2">(${C.bride.nicknameHi})</p><p class="nm-en">${C.bride.name}</p><p class="nm-en2">(${C.bride.nickname})</p></div>
+    </div>
+    <div class="fams">${fam(G)}<span class="sep"></span>${fam(B)}</div>
+    <img class="couple" src="${art("couple")}" alt="">
+  </section>
+
+  <section class="panel ivory right">
+    <img class="lantern lantern--a" src="${art("lantern")}" alt=""><img class="lantern lantern--b" src="${art("lantern")}" alt="">
+    <div class="arch"></div>
+    <div class="rt"><b>कार्यक्रम विवरण</b><i>Programme Schedule</i></div>
+    <div class="rows">${C.events.map(row).join("")}</div>
+    <div class="box"><span class="ribbon">${A.icon("clock")} समय / <i>Time</i></span><p class="t1">${C.generalTime.hi}</p><p class="t2">${C.generalTime.en}</p></div>
+    <div class="box"><span class="ribbon">निमंत्रक / <i>RSVP</i></span><p class="f1">${C.rsvp.familyHi}</p><p class="f2">${C.rsvp.familyEn}</p></div>
+    <img class="flw flw--c" src="${art("flowers-c")}" alt=""><img class="flw flw--d" src="${art("flowers-d")}" alt="">
+  </section>`;
+</script>
+</body></html>
