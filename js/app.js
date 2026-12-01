@@ -100,16 +100,25 @@
   };
 
   /* ================= COMPONENTS ================= */
+  // V&P monogram logo (laurel + letters); used on the opening screen and in the footer
+  const monogramLogo = (cls) => `
+        <div class="monogram ${cls}" role="img" aria-label="${C.groom.name} &amp; ${C.bride.name} monogram">
+          ${A.laurel()}
+          <span class="monogram__text foil" aria-hidden="true">${C.monogram.charAt(0)}<i>&amp;</i>${C.monogram.charAt(1)}</span>
+        </div>`;
+  const coupleNav = C.showCouple === false ? ["family", "Family"] : ["couple", "Couple"];
+
   function OpeningScreen() {
     return `
       <button class="opening__skip" type="button" data-skip>Skip ›</button>
-      <div class="opening__inner">
+      <div class="opening__inner${linkGuest ? " opening__inner--guest" : ""}">
         ${A.ganesha("opening__ganesha")}
         <p class="invocation">${C.invocation}</p>
         <h1 class="opening__names" id="opening-title">
           <span class="script">${C.groom.name}</span><span class="amp">&amp;</span><span class="script">${C.bride.name}</span>
         </h1>
         <p class="opening__date">${evById("wedding").dateEn}</p>
+        ${monogramLogo("monogram--opening")}
         ${linkGuest ? `<p class="opening__guest">आदरणीय <b>${esc(linkGuest)}</b><span>सपरिवार सादर आमंत्रित · You &amp; family are cordially invited</span></p>` : ""}
         <button class="open-btn" type="button" data-open>
           <span class="hi">आमंत्रण खोलें</span><span class="en">Open Invitation</span>
@@ -118,14 +127,14 @@
   }
 
   function TopNav() {
-    const items = [["home", "Home"], ["couple", "Couple"], ["events", "Events"], ["venue", "Venue"], ...(C.showGallery === false ? [] : [["gallery", "Gallery"]]), ["rsvp", "RSVP"]];
+    const items = [["home", "Home"], coupleNav, ["events", "Events"], ["venue", "Venue"], ...(C.showGallery === false ? [] : [["gallery", "Gallery"]]), ["rsvp", "RSVP"]];
     return `<a class="topnav__brand" href="#home" aria-label="Home">${C.groom.name.charAt(0)}<span>&amp;</span>${C.bride.name.charAt(0)}</a>
       <ul>${items.map(([id, l]) => `<li><a href="#${id}" data-nav="${id}">${l}</a></li>`).join("")}
         <li><button class="topnav__card gloss" type="button" data-pc-open aria-label="Make your personal invitation card">${A.icon("card")}<span>My Card</span></button></li></ul>`;
   }
 
   function BottomNavigation() {
-    const items = [["home", "Home", "home"], ["couple", "Couple", "couple"], ["events", "Events", "events"], ["venue", "Venue", "venue"], ["rsvp", "RSVP", "rsvp"]];
+    const items = [["home", "Home", "home"], [...coupleNav, "couple"], ["events", "Events", "events"], ["venue", "Venue", "venue"], ["rsvp", "RSVP", "rsvp"]];
     return items.map(([id, l, ic]) => `<a href="#${id}" data-nav="${id}">${A.icon(ic)}<span>${l}</span></a>`).join("")
       + `<button class="bottomnav__card" type="button" data-pc-open aria-label="Make your personal invitation card">${A.icon("card")}<span>My Card</span></button>`;
   }
@@ -141,9 +150,9 @@
         ${A.ganesha("hero__ganesha")}
         <p class="invocation">${C.invocation}</p>
         <div class="hero__names">
-          <p class="name"><span class="script foil">${C.groom.name}</span><span class="nick">(${C.groom.nickname})</span></p>
+          <p class="name"><span class="script foil">${C.groom.name}</span><span class="nick">(${C.groom.nickname})</span><span class="name__hi" lang="hi">${C.groom.nameHi} (${C.groom.nicknameHi})</span></p>
           <p class="heart" aria-label="and">♡</p>
-          <p class="name"><span class="script foil">${C.bride.name}</span><span class="nick">(${C.bride.nickname})</span></p>
+          <p class="name"><span class="script foil">${C.bride.name}</span><span class="nick">(${C.bride.nickname})</span><span class="name__hi" lang="hi">${C.bride.nameHi} (${C.bride.nicknameHi})</span></p>
         </div>
         <p class="hero__title"><span class="hi">${SWASTIK}<span>शुभ विवाह</span>${SWASTIK}</span><span class="en">The Wedding</span></p>
         <div class="date-frame">
@@ -173,6 +182,7 @@
   }
 
   function CoupleSection() {
+    if (C.showCouple === false) return "";
     const portrait = (p, photo) => `
       <div class="portrait">
         ${photo ? `<img src="${esc(photo)}" alt="${esc(p.name)} (${esc(p.nickname)})" loading="lazy" decoding="async" width="600" height="800">`
@@ -435,6 +445,7 @@
       <div class="footer__mandala" aria-hidden="true">${A.mandala("spin spin--slow")}</div>
       <div class="footer__inner">
         <img class="footer__elephants" src="assets/art/elephants.webp" alt="" width="424" height="136" loading="lazy" decoding="async">
+        ${monogramLogo("monogram--footer")}
         <p class="invocation">${C.invocation}</p>
         <p class="footer__names"><span class="script foil">${C.groom.name}</span> <span class="footer__heart" aria-label="and">♥</span> <span class="script foil">${C.bride.name}</span></p>
         <p class="footer__date">${evById("wedding").dateEn}</p>
@@ -499,8 +510,8 @@
   } else $$(".reveal").forEach((el) => el.classList.add("in"));
 
   /* ---------- Active nav + top-nav background ---------- */
-  const navIds = ["home", "couple", "events", "venue", "gallery", "rsvp"];
-  const navMap = { family: "couple", countdown: "couple", invite: "home", dates: "events", house: "venue", blessings: "gallery", saptapadi: "gallery" };
+  const navIds = ["home", coupleNav[0], "events", "venue", "gallery", "rsvp"];
+  const navMap = { family: coupleNav[0], countdown: coupleNav[0], invite: "home", dates: "events", house: "venue", blessings: "gallery", saptapadi: "gallery" };
   if ("IntersectionObserver" in window) {
     const so = new IntersectionObserver((ents) => ents.forEach((en) => {
       if (!en.isIntersecting) return;

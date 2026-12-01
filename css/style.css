@@ -948,3 +948,67 @@ h1, h2, h3, .sp__hi, .sp__intro, .house__text p, .message__hi { text-wrap: balan
 .topnav__card:focus-visible, .bottomnav__card:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 3px; }
 @media (min-width: 768px) and (max-width: 1000px) { .topnav ul a { padding: 0 9px; letter-spacing: .12em; font-size: 15px; } .topnav__card { padding: 0 14px; margin-left: 4px; } }
 @media (max-width: 359px) { .bottomnav a, .bottomnav__card { font-size: 11px; letter-spacing: 0; } .bottomnav__card { margin: 5px 2px; } }
+
+/* V&P monogram logo on the opening screen and in the footer */
+.monogram--opening, .monogram--footer { margin: 0 auto; }
+.monogram--opening { width: 92px; height: 92px; margin: -6px auto 18px; animation: fade 1s .6s both; }
+.monogram--opening .monogram__text { font-size: 29px; }
+.monogram--opening .monogram__text i { font-size: 17px; }
+.monogram--footer { width: 116px; height: 116px; margin: 0 auto 8px; }
+.monogram--footer .monogram__text { font-size: 36px; }
+.monogram--footer .monogram__text i { font-size: 21px; }
+@media (min-width: 768px) { .monogram--opening { width: 104px; height: 104px; } .monogram--opening .monogram__text { font-size: 32px; } }
+/* Shorter screens: the logo moves to the top-left corner (opposite "Skip") so the Open button stays on screen */
+@media (max-height: 820px) {
+  .monogram--opening { position: fixed; top: 10px; left: 12px; z-index: 3; width: 70px; height: 70px; margin: 0; }
+  .monogram--opening .monogram__text { font-size: 22px; }
+  .monogram--opening .monogram__text i { font-size: 13px; }
+}
+@media (max-height: 820px) and (min-width: 768px) { .monogram--opening { top: 16px; left: 22px; width: 84px; height: 84px; } .monogram--opening .monogram__text { font-size: 26px; } }
+@media (max-height: 560px) { .monogram--opening { width: 54px; height: 54px; top: 6px; left: 8px; } .monogram--opening .monogram__text { font-size: 17px; } .monogram--opening .monogram__text i { font-size: 10px; } }
+
+/* Hindi names under the English names in the hero (the Couple section is hidden) */
+.hero__names .name__hi { font-family: var(--f-hi); font-size: 19px; font-weight: 600; color: var(--gold-soft); letter-spacing: 0; margin-top: 6px; line-height: 1.4; }
+
+/* Personal (?to=Name) links add the guest's name block — tighten the opening on shorter screens so "Open Invitation" stays visible */
+@media (max-height: 780px) {
+  .opening__inner--guest { padding: 24px 18px 26px; }
+  .opening__inner--guest .opening__ganesha { width: 96px; height: 96px; margin-bottom: 4px; }
+  .opening__inner--guest .opening__names { margin: 8px 0 2px; }
+  .opening__inner--guest .opening__names .script { font-size: clamp(46px, 14vw, 62px); }
+  .opening__inner--guest .opening__names .amp { font-size: 30px; margin: 0 0 2px; }
+  .opening__inner--guest .opening__date { margin: 6px 0 18px; }
+  .opening__inner--guest .opening__guest { margin: -4px auto 16px; padding: 8px 12px; }
+  .opening__inner--guest .opening__guest b { font-size: 21px; }
+}
+@media (max-height: 640px) {
+  .opening__inner--guest { padding: 18px 14px 20px; }
+  .opening__inner--guest .opening__ganesha { width: 68px; height: 68px; }
+  .opening__inner--guest .opening__names { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 0 8px; margin: 6px 0 0; }
+  .opening__inner--guest .opening__names .script { font-size: clamp(38px, 12vw, 48px); }
+  .opening__inner--guest .opening__names .amp { font-size: 26px; margin: 0; align-self: center; }
+  .opening__inner--guest .opening__date { margin: 4px 0 12px; font-size: 13px; }
+  .opening__inner--guest .opening__guest { margin: 0 auto 12px; padding: 6px 10px; }
+  .opening__inner--guest .opening__guest b { font-size: 19px; }
+  .opening__inner--guest .opening__guest span { font-size: 13px; }
+  .opening__inner--guest .open-btn { min-height: 52px; padding: 8px 26px; }
+}
+@media (max-height: 480px) {
+  .opening__inner--guest .opening__ganesha { width: 52px; height: 52px; margin-bottom: 0; }
+  .opening__inner--guest .invocation { margin: 0; font-size: 14px; }
+  .opening__inner--guest .opening__names .script { font-size: 36px; }
+  .opening__inner--guest .opening__guest span { display: inline; margin-left: 6px; }
+  .opening__inner--guest .open-btn { min-height: 48px; }
+}
+/* Phones held sideways with a personal link: two columns (blessing + names | guest + button) */
+@media (max-height: 480px) and (min-width: 540px) {
+  .opening__content { align-items: center; }
+  .opening__inner--guest { max-width: 760px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 22px; align-items: center; padding: 14px 18px; border-radius: 22px; }
+  .opening__inner--guest > .opening__ganesha { grid-column: 1; grid-row: 1; }
+  .opening__inner--guest > .invocation { grid-column: 1; grid-row: 2; }
+  .opening__inner--guest > .opening__names { grid-column: 1; grid-row: 3; }
+  .opening__inner--guest > .opening__date { grid-column: 1; grid-row: 4; margin-bottom: 0; }
+  .opening__inner--guest > .opening__guest { grid-column: 2; grid-row: 1 / 3; align-self: end; margin: 0 auto 12px; }
+  .opening__inner--guest > .open-btn { grid-column: 2; grid-row: 3 / 5; align-self: start; justify-self: center; }
+  .opening__inner--guest .opening__guest span { display: block; margin-left: 0; }
+}
