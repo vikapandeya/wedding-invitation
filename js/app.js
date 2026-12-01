@@ -88,7 +88,7 @@
   }
 
   function TopNav() {
-    const items = [["home", "Home"], ["couple", "Couple"], ["events", "Events"], ["venue", "Venue"], ["gallery", "Gallery"], ["rsvp", "RSVP"]];
+    const items = [["home", "Home"], ["couple", "Couple"], ["events", "Events"], ["venue", "Venue"], ...(C.showGallery === false ? [] : [["gallery", "Gallery"]]), ["rsvp", "RSVP"]];
     return `<a class="topnav__brand" href="#home" aria-label="Home">${C.groom.name.charAt(0)}<span>&amp;</span>${C.bride.name.charAt(0)}</a>
       <ul>${items.map(([id, l]) => `<li><a href="#${id}" data-nav="${id}">${l}</a></li>`).join("")}</ul>`;
   }
@@ -295,6 +295,7 @@
   }
 
   function Gallery() {
+    if (C.showGallery === false) return "";
     const tile = (g, i) => `
       <li class="gal__item${g.tall ? " gal__item--tall" : ""}${g.shape ? " gal__item--" + g.shape : ""} reveal">
         <button type="button" class="gal__btn" data-gal="${i}" aria-label="Open photo: ${esc(g.caption)}">
