@@ -15,6 +15,17 @@
   if (linkGuest) store.set("vp-guest", linkGuest);
   // Local previews / test runs never count or log anything
   const isLocal = /^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(location.hostname) || location.protocol === "file:";
+  const browser = () => { const u = navigator.userAgent; return /FBAN|FBAV/.test(u) ? "Facebook app" : /Instagram/.test(u) ? "Instagram app" : /WhatsApp/.test(u) ? "WhatsApp" : /SamsungBrowser/.test(u) ? "Samsung Internet" : /EdgA?\/|EdgiOS/.test(u) ? "Edge" : /OPR\/|Opera/.test(u) ? "Opera" : /Firefox|FxiOS/.test(u) ? "Firefox" : /CriOS|Chrome\//.test(u) ? "Chrome" : /Safari/.test(u) ? "Safari" : "Other"; };
+  // Anonymous ID for this phone/computer (random, stored only in this browser) so repeat visits can be grouped
+  const visitorId = () => {
+    let v = store.get("vp-vid");
+    if (!/^[A-Z0-9]{4,12}$/.test(v)) {
+      const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", n = new Uint8Array(6);
+      if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(n); else n.forEach((_, i) => { n[i] = Math.random() * 256; });
+      v = Array.from(n, (x) => abc[x % 32]).join(""); store.set("vp-vid", v);
+    }
+    return v;
+  };
   const device = () => { const u = navigator.userAgent; return /iPhone|iPad|iPod/.test(u) ? "iPhone/iPad" : /Android/.test(u) ? "Android" : /Windows/.test(u) ? "Windows" : /Mac/.test(u) ? "Mac" : "Other"; };
   // Send one row to the family's private Google Sheet (fire-and-forget; never blocks the guest)
   const guestLog = (event, name) => {
@@ -22,7 +33,7 @@
     if (isLocal || !G || !G.sheetUrl || !window.fetch) return;
     try {
       fetch(G.sheetUrl, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ event, name: name || "", device: device(), link: location.search.slice(0, 200) }) }).catch(() => {});
+        body: JSON.stringify({ event, name: name || "", vid: visitorId(), visit: +store.get("vp-visits") || 1, device: device(), browser: browser(), link: location.search.slice(0, 200) }) }).catch(() => {});
     } catch (e) {}
   };
   // Count something once per browser on the Abacus counter
@@ -109,12 +120,14 @@
   function TopNav() {
     const items = [["home", "Home"], ["couple", "Couple"], ["events", "Events"], ["venue", "Venue"], ...(C.showGallery === false ? [] : [["gallery", "Gallery"]]), ["rsvp", "RSVP"]];
     return `<a class="topnav__brand" href="#home" aria-label="Home">${C.groom.name.charAt(0)}<span>&amp;</span>${C.bride.name.charAt(0)}</a>
-      <ul>${items.map(([id, l]) => `<li><a href="#${id}" data-nav="${id}">${l}</a></li>`).join("")}</ul>`;
+      <ul>${items.map(([id, l]) => `<li><a href="#${id}" data-nav="${id}">${l}</a></li>`).join("")}
+        <li><button class="topnav__card gloss" type="button" data-pc-open aria-label="Make your personal invitation card">${A.icon("card")}<span>My Card</span></button></li></ul>`;
   }
 
   function BottomNavigation() {
     const items = [["home", "Home", "home"], ["couple", "Couple", "couple"], ["events", "Events", "events"], ["venue", "Venue", "venue"], ["rsvp", "RSVP", "rsvp"]];
-    return items.map(([id, l, ic]) => `<a href="#${id}" data-nav="${id}">${A.icon(ic)}<span>${l}</span></a>`).join("");
+    return items.map(([id, l, ic]) => `<a href="#${id}" data-nav="${id}">${A.icon(ic)}<span>${l}</span></a>`).join("")
+      + `<button class="bottomnav__card" type="button" data-pc-open aria-label="Make your personal invitation card">${A.icon("card")}<span>My Card</span></button>`;
   }
 
   function HeroSection() {
@@ -695,10 +708,13 @@
 
     // Visitor counter — counts each browser once; never counts local test runs
     const VC = C.visitorCounter, vcEl = $(".footer__visits");
-    // Guest log: first visit from this browser, and each new personal (?to=) link opened
-    if (store.get("vp-visit-counted") !== "1") guestLog(linkGuest ? "Opened personal link" : "Opened link", linkGuest);
-    else if (linkGuest && store.get("vp-logged-link") !== linkGuest) guestLog("Opened personal link", linkGuest);
-    if (linkGuest) store.set("vp-logged-link", linkGuest);
+    // Guest log: one row per visit (reloading the same tab is not a new visit), with the name this browser last used
+    let newVisit = true;
+    try { newVisit = !sessionStorage.getItem("vp-session"); sessionStorage.setItem("vp-session", "1"); } catch (e) {}
+    if (!isLocal && newVisit) {
+      store.set("vp-visits", String((+store.get("vp-visits") || 0) + 1));
+      guestLog(linkGuest ? "Opened personal link" : "Opened link", linkGuest || store.get("vp-guest"));
+    }
     if (VC && VC.namespace && vcEl && window.fetch) {
       const counted = store.get("vp-visit-counted") === "1";
       const op = isLocal || counted ? "get" : "hit";

@@ -128,6 +128,7 @@
     events: `<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10 H20.5 M8 3 V7 M16 3 V7"/><circle cx="12" cy="15" r="1.4" fill="currentColor"/>`,
     venue: `<path d="M12 21 C7 15.5 5 12 5 9 a7 7 0 0 1 14 0 c0 3 -2 6.5 -7 12Z"/><circle cx="12" cy="9" r="2.5"/>`,
     rsvp: `<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3.5 7 L12 13.5 L20.5 7"/>`,
+    card: `<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M8.5 15.5 H15.5 M9.5 18 H14.5"/><path d="M12 6.2 L12.9 8.6 L15.3 9.5 L12.9 10.4 L12 12.8 L11.1 10.4 L8.7 9.5 L11.1 8.6Z" fill="currentColor"/>`,
     gallery: `<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="M3 17 L9 12 L14 16 L17 13 L21 17"/>`,
     phone: `<path d="M5 3.5 H9 L10.5 8 L8.2 9.6 C9.3 12 11.9 14.7 14.4 15.8 L16 13.5 L20.5 15 V19 C20.5 20 19.6 20.6 18.6 20.5 C10.8 19.7 4.3 13.2 3.5 5.4 C3.4 4.4 4 3.5 5 3.5Z"/>`,
     calendar: `<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10 H20.5 M8 3 V7 M16 3 V7 M12 13 V17 M10 15 H14"/>`,
