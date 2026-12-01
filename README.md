@@ -66,3 +66,32 @@ Videos autoplay muted in the gallery and open with sound/controls in the lightbo
 - `assets/videos/invitation.mp4` — 29 s, 1080×1920 animated video invitation (H.264/AAC) with the site's original Raag Bhupali music
 Templates: `tools/posters.html`, `tools/video.html`. Needs Playwright + ffmpeg (`pip install imageio-ffmpeg`).
 Use `--posters` or `--video` to render only one part. Re-run after changing any name, date or venue.
+
+## Visitor & card counts
+
+- **Footer counter:** how many browsers have opened the link. Each browser is counted once.
+- **Stats page:** open `https://vikapandeya.github.io/wedding-invitation/stats.html` to see **opened the link** and **made a card**.
+- Local previews (`localhost`) never add to either count.
+- To switch the counters off, set `visitorCounter.namespace: ""` in `js/config.js`.
+
+## Guest log (Google Sheet): who made a card, with names
+
+The log adds rows to a Google Sheet that only you can see. A row is added when:
+
+- someone opens the link (first time from that phone);
+- someone opens a personal `?to=Name` link;
+- someone creates a card (the name typed);
+- someone downloads a card, shares it, or copies their personal link.
+
+One-time setup, about 5 minutes:
+
+1. Go to <https://sheets.new> and name the sheet, for example "Wedding Guest Log".
+2. Open **Extensions → Apps Script**. Delete what is there, paste the whole of `tools/guest-log.gs`, and click 💾 Save.
+3. Click **Deploy → New deployment**. Click ⚙ next to "Select type" and choose **Web app**.
+   - Execute as: **Me**
+   - Who has access: **Anyone**
+   - Click **Deploy** and allow access. Google may warn "unverified app"; click Advanced → Go to project.
+4. Copy the **Web app URL** (it ends in `/exec`).
+5. Paste the URL into `js/config.js` as `guestLog: { sheetUrl: "https://script.google.com/macros/s/…/exec" }`, then commit and push.
+
+Once it is on, the card form shows guests a small note: "Your name will be shared with the family". Set `sheetUrl: ""` to turn the log off.

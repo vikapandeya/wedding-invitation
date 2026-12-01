@@ -928,3 +928,6 @@ h1, h2, h3, .sp__hi, .sp__intro, .house__text p, .message__hi { text-wrap: balan
 .footer__visits svg { width: 15px; height: 15px; color: var(--gold-soft); flex: none; }
 .footer__visits b { color: var(--gold-soft); font-variant-numeric: lining-nums tabular-nums; }
 .footer__visits [lang="hi"] { font-size: 13px; }
+
+/* Guest-log notice under the card name field */
+.pc__note { font-family: var(--f-hi); font-size: 13px; color: var(--brown); opacity: .8; line-height: 1.5; margin-top: -4px; }

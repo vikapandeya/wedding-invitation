@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Invitation Stats</title>
+<style>
+  :root { color-scheme: light; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #5B0F18; color: #F5E6C8; font: 16px/1.5 Georgia, serif; padding: 16px; box-sizing: border-box; }
+  main { width: 100%; max-width: 420px; text-align: center; }
+  h1 { font-size: 22px; color: #E8C877; margin: 0 0 20px; font-weight: normal; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .box { border: 1px solid rgba(201,162,74,.5); border-radius: 14px; padding: 18px 10px; background: rgba(0,0,0,.18); }
+  .box b { display: block; font-size: 38px; color: #E8C877; font-variant-numeric: tabular-nums; }
+  p { font-size: 14px; opacity: .8; margin-top: 18px; }
+  a { color: #E8C877; }
+</style>
+</head>
+<body>
+<main>
+  <h1>शुभ विवाह · Invitation Stats</h1>
+  <div class="row">
+    <div class="box"><b id="visits">…</b>opened the link</div>
+    <div class="box"><b id="cards">…</b>made a card</div>
+  </div>
+  <p>Each phone or computer is counted once. For names, open your Google Sheet (guest log).</p>
+  <p><a href="./">← Back to the invitation</a></p>
+</main>
+<script>
+  const api = "https://abacus.jasoncameron.dev/get/vp-shubh-vivah-2027/";
+  ["visits", "cards"].forEach((k) => fetch(api + k, { cache: "no-store" })
+    .then((r) => (r.ok ? r.json() : { value: 0 }))
+    .then((d) => { document.getElementById(k).textContent = (d.value || 0).toLocaleString("en-IN"); })
+    .catch(() => { document.getElementById(k).textContent = "–"; }));
+</script>
+</body>
+</html>

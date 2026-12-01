@@ -13,6 +13,25 @@
   const trimName = (v) => { const s = cleanName(v); if (s.length <= 80) return s; const cut = s.slice(0, 80); return cut.slice(0, Math.max(cut.lastIndexOf(" "), 1)).trim(); };
   const linkGuest = trimName(new URLSearchParams(location.search).get("to"));
   if (linkGuest) store.set("vp-guest", linkGuest);
+  // Local previews / test runs never count or log anything
+  const isLocal = /^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(location.hostname) || location.protocol === "file:";
+  const device = () => { const u = navigator.userAgent; return /iPhone|iPad|iPod/.test(u) ? "iPhone/iPad" : /Android/.test(u) ? "Android" : /Windows/.test(u) ? "Windows" : /Mac/.test(u) ? "Mac" : "Other"; };
+  // Send one row to the family's private Google Sheet (fire-and-forget; never blocks the guest)
+  const guestLog = (event, name) => {
+    const G = C.guestLog;
+    if (isLocal || !G || !G.sheetUrl || !window.fetch) return;
+    try {
+      fetch(G.sheetUrl, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ event, name: name || "", device: device(), link: location.search.slice(0, 200) }) }).catch(() => {});
+    } catch (e) {}
+  };
+  // Count something once per browser on the Abacus counter
+  const countHit = (key, flag) => {
+    const VC = C.visitorCounter;
+    if (isLocal || !VC || !VC.namespace || !key || !window.fetch || store.get(flag) === "1") return Promise.resolve(null);
+    return fetch(`${VC.api}/hit/${encodeURIComponent(VC.namespace)}/${encodeURIComponent(key)}`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((d) => { store.set(flag, "1"); return d; }).catch(() => null);
+  };
 
   const heading = (hi, en, light) => `
     <header class="sec-head reveal${light ? " sec-head--light" : ""}">
@@ -602,6 +621,7 @@
           <label for="pc-name"><span class="hi">आपका नाम</span> · Your name</label>
           <input id="pc-name" type="text" maxlength="80" autocomplete="name" enterkeyhint="done" placeholder="जैसे: श्री रमेश शर्मा / Ramesh Sharma">
           <p class="pc__hint">हिंदी या English — किसी में भी लिखें। कार्ड पर “आदरणीय” के नीचे आपका नाम छपेगा।</p>
+          ${C.guestLog && C.guestLog.sheetUrl ? `<p class="pc__note">आपका नाम परिवार तक पहुँचेगा ताकि वे जान सकें कि आपको निमंत्रण मिल गया · Your name will be shared with the family</p>` : ""}
           <p class="pc__err" role="alert" hidden>कृपया अपना नाम लिखें · Please enter your name</p>
           <button class="btn btn--maroon btn--wide gloss" type="submit">${A.icon("rsvp")}<span><span class="hi">कार्ड बनाएं</span> · Create my card</span></button>
         </form>
@@ -675,10 +695,13 @@
 
     // Visitor counter — counts each browser once; never counts local test runs
     const VC = C.visitorCounter, vcEl = $(".footer__visits");
+    // Guest log: first visit from this browser, and each new personal (?to=) link opened
+    if (store.get("vp-visit-counted") !== "1") guestLog(linkGuest ? "Opened personal link" : "Opened link", linkGuest);
+    else if (linkGuest && store.get("vp-logged-link") !== linkGuest) guestLog("Opened personal link", linkGuest);
+    if (linkGuest) store.set("vp-logged-link", linkGuest);
     if (VC && VC.namespace && vcEl && window.fetch) {
-      const local = /^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(location.hostname) || location.protocol === "file:";
       const counted = store.get("vp-visit-counted") === "1";
-      const op = local || counted ? "get" : "hit";
+      const op = isLocal || counted ? "get" : "hit";
       fetch(`${VC.api}/${op}/${encodeURIComponent(VC.namespace)}/${encodeURIComponent(VC.key)}`, { cache: "no-store" })
         .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
         .then((d) => {
@@ -720,20 +743,25 @@
         const img = $(".pc__preview img", pc); img.src = url; img.alt = `Invitation card personalised for ${name}`;
         const dl = $("[data-pc-dl]", pc); dl.href = url; dl.download = fileName();
         form.hidden = true; result.hidden = false; status.textContent = "आपका कार्ड तैयार है ✨ · Your card is ready";
+        countHit(C.visitorCounter && C.visitorCounter.cardsKey, "vp-card-counted");
+        guestLog("Created card", name);
       } catch (ex) {
         status.textContent = "कार्ड नहीं बन सका, कृपया दोबारा कोशिश करें · Could not create the card, please try again.";
         result.hidden = false;
       } finally { btn.disabled = false; btn.classList.remove("is-busy"); }
     });
+    $("[data-pc-dl]", pc).addEventListener("click", () => guestLog("Downloaded card", current));
     $("[data-pc-edit]", pc).addEventListener("click", () => { result.hidden = true; form.hidden = false; status.textContent = ""; input.select(); });
     $("[data-pc-share]", pc).addEventListener("click", async () => {
       const file = blob && new File([blob], fileName(), { type: "image/jpeg" });
+      guestLog("Shared card", current);
       if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
         try { await navigator.share({ files: [file], title: "Wedding Invitation — Vikash & Payal", text: C.whatsappMessage }); } catch (e) {}
       } else window.open(shareUrl(), "_blank", "noopener");
     });
     $("[data-pc-link]", pc).addEventListener("click", async () => {
       const link = personalLink();
+      guestLog("Copied personal link", current);
       try { await navigator.clipboard.writeText(link); status.textContent = "लिंक कॉपी हो गया · Personal link copied"; }
       catch (e) { status.textContent = link; }
     });

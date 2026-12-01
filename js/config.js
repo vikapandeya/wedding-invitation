@@ -184,5 +184,9 @@ window.weddingConfig = {
 
   /* Small visitor counter in the footer (free Abacus counter API, no cookies / no tracking).
      Each browser is counted once. Set `namespace: ""` to switch it off. */
-  visitorCounter: { api: "https://abacus.jasoncameron.dev", namespace: "vp-shubh-vivah-2027", key: "visits" }
+  visitorCounter: { api: "https://abacus.jasoncameron.dev", namespace: "vp-shubh-vivah-2027", key: "visits", cardsKey: "cards" },
+
+  /* Private guest log in your own Google Sheet (names typed for cards, downloads, shares, personal-link opens).
+     Setup steps: README → "Guest log (Google Sheet)". Paste the Web app URL here; leave "" to switch it off. */
+  guestLog: { sheetUrl: "https://script.google.com/macros/s/AKfycbwDoUFv4upcTu7f2FAhvd2t4DD35S-edvDg_yNX808C7Eh9KExXLIq76GT_FyoH1nT7/exec" }
 };
