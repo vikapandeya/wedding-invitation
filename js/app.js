@@ -546,18 +546,14 @@
     opening.classList.add("is-opening");
     setTimeout(done, 1300);
   }
-  $("[data-open]").addEventListener("click", () => openInvitation(false));
-  $("[data-skip]").addEventListener("click", () => openInvitation(true));
-  document.addEventListener("keydown", (e) => { if (!opened && e.key === "Escape" && !namePromptOpen()) openInvitation(true); });
-  $("[data-open]").focus({ preventScroll: true });
-  if (/[?&]preview\b/.test(location.search)) openInvitation(true); // QA / screenshot helper
-
-  /* ---------- First visit: ask the guest's name (blurred invitation behind, can be skipped) ---------- */
+  /* ---------- Name prompt: shown after "Open Invitation" (or "Skip ›") is tapped, over the blurred card ---------- */
   function namePromptOpen() { const np = $(".np"); return !!(np && !np.hidden); }
   // Asked on every visit until a name is given; "Skip" only hides it for this visit (a reload in the same tab won't ask again)
-  const skippedThisVisit = (() => { try { return sessionStorage.getItem("vp-name-skipped") === "1"; } catch (e) { return false; } })();
-  const askName = !opened && !linkGuest && !store.get("vp-guest") && !skippedThisVisit && C.askGuestName !== false;
-  if (askName) {
+  const skippedThisVisit = () => { try { return sessionStorage.getItem("vp-name-skipped") === "1"; } catch (e) { return false; } };
+  const shouldAskName = () => !opened && !linkGuest && !store.get("vp-guest") && !skippedThisVisit() && C.askGuestName !== false;
+  function enterInvitation(instant) {
+    if (opened || namePromptOpen()) return;
+    if (!shouldAskName()) return openInvitation(instant);
     const content = $("#opening-content");
     const np = document.createElement("div");
     np.className = "np"; np.setAttribute("role", "dialog"); np.setAttribute("aria-modal", "true"); np.setAttribute("aria-labelledby", "np-h");
@@ -569,38 +565,36 @@
         <label class="sr-only" for="np-name">आपका नाम · Your name</label>
         <input id="np-name" type="text" maxlength="80" autocomplete="name" enterkeyhint="done" placeholder="जैसे: श्री रमेश शर्मा / Ramesh Sharma">
         <p class="np__err" role="alert" hidden>कृपया अपना नाम लिखें · Please enter your name</p>
-        ${C.guestLog && C.guestLog.sheetUrl ? `<p class="np__note">आपका नाम परिवार तक पहुँचेगा · Your name will be shared with the family</p>` : ""}
         <button class="btn btn--maroon btn--wide gloss" type="submit"><span><span class="hi">आगे बढ़ें</span> · Continue</span></button>
         <button class="np__skip" type="button" data-np-skip>अभी नहीं · Skip ›</button>
       </form>`;
     opening.appendChild(np);
     content.classList.add("is-blurred"); content.setAttribute("aria-hidden", "true");
     const input = $("#np-name", np), err = $(".np__err", np);
-    const closePrompt = () => {
+    // Close the prompt, then open the invitation (doors animation unless the guest used the quick "Skip ›")
+    const proceed = () => {
       try { sessionStorage.setItem("vp-name-skipped", "1"); } catch (e) {}
       np.classList.add("is-out"); content.classList.remove("is-blurred"); content.removeAttribute("aria-hidden");
-      setTimeout(() => { np.hidden = true; if (np.parentNode) np.parentNode.removeChild(np); }, reduceMotion ? 0 : 320);
-      $("[data-open]").focus({ preventScroll: true });
+      setTimeout(() => { np.hidden = true; if (np.parentNode) np.parentNode.removeChild(np); openInvitation(instant); }, reduceMotion ? 0 : 300);
     };
     $("form", np).addEventListener("submit", (e) => {
       e.preventDefault();
       const name = trimName(input.value);
       if (!name) { err.hidden = false; input.focus(); return; }
       store.set("vp-guest", name);
-      // Show the name on the opening card exactly like a personal link does
-      const inner = $(".opening__inner", content);
-      inner.classList.add("opening__inner--guest");
-      const g = document.createElement("p"); g.className = "opening__guest";
-      g.innerHTML = `आदरणीय <b>${esc(name)}</b><span>सपरिवार सादर आमंत्रित · You &amp; family are cordially invited</span>`;
-      inner.insertBefore(g, $("[data-open]", inner));
       guestLog("Entered name", name);
-      closePrompt();
+      proceed();
       autoCardPdf(name);
     });
-    $("[data-np-skip]", np).addEventListener("click", closePrompt);
-    np.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); closePrompt(); } });
-    setTimeout(() => input.focus({ preventScroll: true }), 350);
+    $("[data-np-skip]", np).addEventListener("click", proceed);
+    np.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); proceed(); } });
+    setTimeout(() => input.focus({ preventScroll: true }), 120);
   }
+  $("[data-open]").addEventListener("click", () => enterInvitation(false));
+  $("[data-skip]").addEventListener("click", () => enterInvitation(true));
+  document.addEventListener("keydown", (e) => { if (!opened && e.key === "Escape" && !namePromptOpen()) enterInvitation(true); });
+  $("[data-open]").focus({ preventScroll: true });
+  if (/[?&]preview\b/.test(location.search)) openInvitation(true); // QA / screenshot helper
 
   /* ---------- Scroll reveal ---------- */
   if ("IntersectionObserver" in window && !reduceMotion) {
@@ -749,7 +743,6 @@
           <label for="pc-name"><span class="hi">आपका नाम</span> · Your name</label>
           <input id="pc-name" type="text" maxlength="80" autocomplete="name" enterkeyhint="done" placeholder="जैसे: श्री रमेश शर्मा / Ramesh Sharma">
           <p class="pc__hint">हिंदी या English — किसी में भी लिखें। कार्ड पर “आदरणीय” के नीचे आपका नाम छपेगा।</p>
-          ${C.guestLog && C.guestLog.sheetUrl ? `<p class="pc__note">आपका नाम परिवार तक पहुँचेगा ताकि वे जान सकें कि आपको निमंत्रण मिल गया · Your name will be shared with the family</p>` : ""}
           <p class="pc__err" role="alert" hidden>कृपया अपना नाम लिखें · Please enter your name</p>
           <button class="btn btn--maroon btn--wide gloss" type="submit">${A.icon("rsvp")}<span><span class="hi">कार्ड बनाएं</span> · Create my card</span></button>
         </form>
