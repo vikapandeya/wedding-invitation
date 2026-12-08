@@ -44,6 +44,60 @@
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((d) => { store.set(flag, "1"); return d; }).catch(() => null);
   };
 
+  let cardMaker = null; // set by the personal-card block: { render(name) → JPEG Blob }
+  const safeFile = (name) => "Wedding-Invitation-" + name.replace(/[^\p{L}\p{M}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
+  // Wrap one JPEG in a single-page PDF (no library needed: the PDF embeds the JPEG bytes as-is)
+  async function jpegToPdf(jpeg, w, h, title) {
+    const img = new Uint8Array(await jpeg.arrayBuffer());
+    const pw = 842, ph = Math.round((842 * h / w) * 100) / 100; // A4-width landscape page, card's own proportions
+    const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+    const add = (x) => { const b = typeof x === "string" ? enc.encode(x) : x; parts.push(b); len += b.length; };
+    const obj = (n, body) => { offs[n] = len; add(`${n} 0 obj\n${body}\nendobj\n`); };
+    const t = String(title || "").replace(/[^\x20-\x7E]/g, "").replace(/[()\\]/g, "");
+    add("%PDF-1.4\n");
+    add(new Uint8Array([37, 226, 227, 207, 211, 10])); // binary marker line: %âãÏÓ
+    obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+    obj(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+    obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>`);
+    const cs = `q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;
+    obj(4, `<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`);
+    offs[5] = len;
+    add(`5 0 obj\n<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.length} >>\nstream\n`);
+    add(img);
+    add("\nendstream\nendobj\n");
+    obj(6, `<< /Title (${t}) /Producer (Shubh Vivah invitation) >>`);
+    const xref = len;
+    const rows = offs.slice(1).map((o) => String(o).padStart(10, "0") + " 00000 n \n").join("");
+    add(`xref\n0 7\n0000000000 65535 f \n${rows}trailer\n<< /Size 7 /Root 1 0 R /Info 6 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+    return new Blob(parts, { type: "application/pdf" });
+  }
+  const saveBlob = (blob, name) => {
+    const u = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = u; a.download = name; a.rel = "noopener"; a.style.display = "none";
+    document.body.appendChild(a); a.click(); a.parentNode.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(u), 60000);
+  };
+  const toast = (msg, ms) => {
+    let t = $(".toast"); if (!t) { t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.setAttribute("aria-live", "polite"); document.body.appendChild(t); }
+    t.textContent = msg; t.classList.add("is-in"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("is-in"), ms || 4500);
+  };
+  // After a first-visit name: build the personal card and download it as a PDF in the background
+  async function autoCardPdf(name) {
+    const inApp = /FBAN|FBAV|Instagram|Line\//.test(navigator.userAgent); // these in-app browsers cannot save files
+    if (C.autoDownloadCardPdf === false || inApp || !("download" in HTMLAnchorElement.prototype) || !window.TextEncoder) return;
+    try {
+      const t0 = Date.now(); while (!cardMaker && Date.now() - t0 < 3000) await new Promise((r) => setTimeout(r, 100));
+      if (!cardMaker) return;
+      toast("आपका निमंत्रण पत्र तैयार हो रहा है… · Preparing your card…", 8000);
+      const jpg = await cardMaker.render(name), m = cardMaker.size();
+      const pdf = await jpegToPdf(jpg, m.width, m.height, `Wedding Invitation - ${C.groom.name} & ${C.bride.name}`);
+      saveBlob(pdf, safeFile(name) + ".pdf");
+      toast("आपका कार्ड (PDF) डाउनलोड हो गया 🙏 · Your card PDF is downloaded");
+      guestLog("Card PDF auto-downloaded", name);
+      countHit(C.visitorCounter && C.visitorCounter.cardsKey, "vp-card-counted");
+    } catch (e) { toast("", 1); }
+  }
+
   const heading = (hi, en, light) => `
     <header class="sec-head reveal${light ? " sec-head--light" : ""}">
       <h2><span class="hi">${hi}</span><span class="en">${en}</span></h2>
@@ -494,9 +548,59 @@
   }
   $("[data-open]").addEventListener("click", () => openInvitation(false));
   $("[data-skip]").addEventListener("click", () => openInvitation(true));
-  document.addEventListener("keydown", (e) => { if (!opened && e.key === "Escape") openInvitation(true); });
+  document.addEventListener("keydown", (e) => { if (!opened && e.key === "Escape" && !namePromptOpen()) openInvitation(true); });
   $("[data-open]").focus({ preventScroll: true });
   if (/[?&]preview\b/.test(location.search)) openInvitation(true); // QA / screenshot helper
+
+  /* ---------- First visit: ask the guest's name (blurred invitation behind, can be skipped) ---------- */
+  function namePromptOpen() { const np = $(".np"); return !!(np && !np.hidden); }
+  // Asked on every visit until a name is given; "Skip" only hides it for this visit (a reload in the same tab won't ask again)
+  const skippedThisVisit = (() => { try { return sessionStorage.getItem("vp-name-skipped") === "1"; } catch (e) { return false; } })();
+  const askName = !opened && !linkGuest && !store.get("vp-guest") && !skippedThisVisit && C.askGuestName !== false;
+  if (askName) {
+    const content = $("#opening-content");
+    const np = document.createElement("div");
+    np.className = "np"; np.setAttribute("role", "dialog"); np.setAttribute("aria-modal", "true"); np.setAttribute("aria-labelledby", "np-h");
+    np.innerHTML = `
+      <form class="np__box" novalidate>
+        ${A.divider("np__orn")}
+        <h2 class="np__h" id="np-h"><span class="hi">आपका शुभ नाम?</span><span class="en">May we know your name?</span></h2>
+        <p class="np__sub">निमंत्रण पत्र पर आपका नाम लिखा जाएगा · Your invitation will be addressed to you</p>
+        <label class="sr-only" for="np-name">आपका नाम · Your name</label>
+        <input id="np-name" type="text" maxlength="80" autocomplete="name" enterkeyhint="done" placeholder="जैसे: श्री रमेश शर्मा / Ramesh Sharma">
+        <p class="np__err" role="alert" hidden>कृपया अपना नाम लिखें · Please enter your name</p>
+        ${C.guestLog && C.guestLog.sheetUrl ? `<p class="np__note">आपका नाम परिवार तक पहुँचेगा · Your name will be shared with the family</p>` : ""}
+        <button class="btn btn--maroon btn--wide gloss" type="submit"><span><span class="hi">आगे बढ़ें</span> · Continue</span></button>
+        <button class="np__skip" type="button" data-np-skip>अभी नहीं · Skip ›</button>
+      </form>`;
+    opening.appendChild(np);
+    content.classList.add("is-blurred"); content.setAttribute("aria-hidden", "true");
+    const input = $("#np-name", np), err = $(".np__err", np);
+    const closePrompt = () => {
+      try { sessionStorage.setItem("vp-name-skipped", "1"); } catch (e) {}
+      np.classList.add("is-out"); content.classList.remove("is-blurred"); content.removeAttribute("aria-hidden");
+      setTimeout(() => { np.hidden = true; if (np.parentNode) np.parentNode.removeChild(np); }, reduceMotion ? 0 : 320);
+      $("[data-open]").focus({ preventScroll: true });
+    };
+    $("form", np).addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = trimName(input.value);
+      if (!name) { err.hidden = false; input.focus(); return; }
+      store.set("vp-guest", name);
+      // Show the name on the opening card exactly like a personal link does
+      const inner = $(".opening__inner", content);
+      inner.classList.add("opening__inner--guest");
+      const g = document.createElement("p"); g.className = "opening__guest";
+      g.innerHTML = `आदरणीय <b>${esc(name)}</b><span>सपरिवार सादर आमंत्रित · You &amp; family are cordially invited</span>`;
+      inner.insertBefore(g, $("[data-open]", inner));
+      guestLog("Entered name", name);
+      closePrompt();
+      autoCardPdf(name);
+    });
+    $("[data-np-skip]", np).addEventListener("click", closePrompt);
+    np.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); closePrompt(); } });
+    setTimeout(() => input.focus({ preventScroll: true }), 350);
+  }
 
   /* ---------- Scroll reveal ---------- */
   if ("IntersectionObserver" in window && !reduceMotion) {
@@ -700,7 +804,8 @@
       lines.forEach((l, i) => x.fillText(l, cx, cy + (i - (lines.length - 1) / 2) * lh));
       return new Promise((r) => cv.toBlob(r, "image/jpeg", 0.92));
     }
-    const fileName = () => "Wedding-Invitation-" + current.replace(/[^\p{L}\p{M}\p{N}]+/gu, "-").replace(/^-|-$/g, "") + ".jpg";
+    const fileName = () => safeFile(current) + ".jpg";
+    cardMaker = { render, size: () => ({ width: meta.width, height: meta.height }) };
     const personalLink = () => location.origin + location.pathname + "?to=" + encodeURIComponent(current);
     function openPc() {
       pcLastFocus = document.activeElement;
