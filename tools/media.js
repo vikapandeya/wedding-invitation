@@ -3,7 +3,8 @@
      assets/images/status-save-the-date.jpg                              (1080×1920, WhatsApp status)
      assets/videos/invitation.mp4 + assets/images/invitation-video-poster.jpg  (1080×1920, ~29 s, H.264 + AAC)
    Needs: Playwright (chromium) and an ffmpeg binary (`pip install imageio-ffmpeg`, or set FFMPEG=path).
-   Run from project root:  node tools/media.js   [--posters | --video] */
+   Run from project root:  node tools/media.js   [--posters | --video | --audio-only]
+   Video music: config.music.videoSrc (the song, from videoStart); --audio-only swaps just the soundtrack of the existing video. */
 const path = require("path"), http = require("http"), fs = require("fs"), os = require("os");
 const { execFileSync } = require("child_process");
 const { chromium } = require("playwright");
@@ -29,7 +30,7 @@ function ffmpegPath() {
   fs.mkdirSync(path.join(ROOT, "assets/images"), { recursive: true });
   fs.mkdirSync(path.join(ROOT, "assets/videos"), { recursive: true });
 
-  if (only !== "--video") {
+  if (only !== "--video" && only !== "--audio-only") {
     const jobs = ["save", "tilak", "haldi", "mehendi", "sangeet", "wedding"].map((id) => [id, `assets/images/poster-${id}.jpg`, 720, 900, 1.5]);
     jobs.push(["story", "assets/images/status-save-the-date.jpg", 540, 960, 2]);
     for (const [id, out, w, h, s] of jobs) {
@@ -43,15 +44,32 @@ function ffmpegPath() {
     }
   }
 
-  if (only !== "--posters") {
+  // Video soundtrack: the song file from config.music.videoSrc (cut from videoStart, faded in/out), else the site's own synth
+  const songArgs = (M, DUR) => ["-ss", String(M.videoStart || 0), "-t", String(DUR), "-i", path.join(ROOT, M.videoSrc)];
+  const songFilter = (DUR) => `afade=t=in:d=1.5,afade=t=out:st=${DUR - 3}:d=3`;
+
+  // --audio-only: keep the existing video frames, just replace the soundtrack with the configured song
+  if (only === "--audio-only") {
+    const page = await browser.newPage(); await page.goto(`${base}/tools/video.html`, { waitUntil: "networkidle" });
+    const [DUR, M] = await page.evaluate(() => [window.VIDEO_DURATION, window.weddingConfig.music]); await page.close();
+    if (!M || !M.videoSrc) throw new Error("config.music.videoSrc is not set");
+    const out = path.join(ROOT, "assets/videos/invitation.mp4"), tmpOut = out.replace(/\.mp4$/, ".tmp.mp4");
+    execFileSync(ffmpegPath(), ["-y", "-loglevel", "error", "-i", out, ...songArgs(M, DUR), "-map", "0:v", "-map", "1:a", "-c:v", "copy",
+      "-af", songFilter(DUR), "-c:a", "aac", "-b:a", "160k", "-ac", "2", "-ar", "44100", "-t", String(DUR), "-movflags", "+faststart", tmpOut], { stdio: "inherit" });
+    fs.renameSync(tmpOut, out);
+    console.log("replaced soundtrack →", M.videoSrc, "from", (M.videoStart || 0) + "s", (fs.statSync(out).size / 1048576).toFixed(1) + " MB");
+  }
+
+  if (only !== "--posters" && only !== "--audio-only") {
     const page = await browser.newPage({ viewport: { width: 540, height: 960 }, deviceScaleFactor: 2 });
     await page.goto(`${base}/tools/video.html`, { waitUntil: "networkidle" });
     await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(400);
     const DUR = await page.evaluate(() => window.VIDEO_DURATION);
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "invite-video-"));
 
-    // 1) audio — the site's own Raag Bhupali synth, rendered offline (no copyrighted audio)
-    const wavB64 = await page.evaluate(async (DUR) => {
+    const M = await page.evaluate(() => window.weddingConfig.music) || {};
+    // 1) audio — the configured song, or the site's own Raag Bhupali synth rendered offline
+    const wavB64 = M.videoSrc ? null : await page.evaluate(async (DUR) => {
       await new Promise((r) => { const s = document.createElement("script"); s.src = "../js/music.js"; s.onload = r; document.head.appendChild(s); });
       const SR = 44100; let fake = 0, tick = null, made = null;
       window.AudioContext = function () {
@@ -72,8 +90,8 @@ function ffmpegPath() {
       let bin = ""; const u8 = new Uint8Array(out.buffer); for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
       return btoa(bin);
     }, DUR);
-    fs.writeFileSync(path.join(tmp, "music.wav"), Buffer.from(wavB64, "base64"));
-    console.log("audio rendered");
+    if (wavB64) { fs.writeFileSync(path.join(tmp, "music.wav"), Buffer.from(wavB64, "base64")); console.log("audio rendered (synth)"); }
+    else console.log("audio: using", M.videoSrc);
 
     // 2) frames — every CSS animation paused and seeked to the exact frame time
     const total = Math.round(DUR * FPS);
@@ -87,8 +105,8 @@ function ffmpegPath() {
 
     // 3) encode H.264 + AAC (WhatsApp / iPhone friendly)
     const out = path.join(ROOT, "assets/videos/invitation.mp4");
-    execFileSync(ffmpegPath(), ["-y", "-loglevel", "error", "-framerate", String(FPS), "-i", path.join(tmp, "f%05d.jpg"), "-i", path.join(tmp, "music.wav"),
-      "-af", `afade=t=in:d=1.5,afade=t=out:st=${DUR - 3}:d=3`, "-vf", "scale=in_range=pc:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-threads", "4", "-crf", "23", "-profile:v", "high", "-color_range", "tv",
+    execFileSync(ffmpegPath(), ["-y", "-loglevel", "error", "-framerate", String(FPS), "-i", path.join(tmp, "f%05d.jpg"), ...(wavB64 ? ["-i", path.join(tmp, "music.wav")] : songArgs(M, DUR)),
+      "-af", songFilter(DUR), "-vf", "scale=in_range=pc:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-threads", "4", "-crf", "23", "-profile:v", "high", "-color_range", "tv",
       "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart", out], { stdio: "inherit" });
     fs.rmSync(tmp, { recursive: true, force: true });
     console.log("wrote assets/videos/invitation.mp4", (fs.statSync(out).size / 1048576).toFixed(1) + " MB");

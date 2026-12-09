@@ -183,10 +183,15 @@ window.weddingConfig = {
   whatsappMessage: "शुभ विवाह 🙏\n\nविकाश (अभिषेक) एवं पायल (सपना)\n\n25 फरवरी 2027\n\nआप सपरिवार सादर आमंत्रित हैं।",
 
   /* ---------------- Music (OFF by default; starts only when the guest taps 🎵) ----------------
-     `generated: true` plays an original Raag Bhupali bansuri + tanpura piece
-     synthesised live in the browser (no file, no copyright issue).
-     To use your own licensed track instead, set src: "assets/music/your-track.mp3". */
-  music: { src: "", generated: true },
+     Song: Shiv Stuti (file supplied by the family). The site plays the light copy `src`; the video uses `videoSrc`.
+     After changing the song or videoStart, run `node tools/media.js --audio-only` to update the video soundtrack.
+     Remove `src` to go back to the built-in original Raag Bhupali tune (`generated: true`, no copyright issue). */
+  music: {
+    src: "assets/audio/shiv-stuti.mp3",           // website music button (light 96 kbps copy, loops)
+    videoSrc: "assets/audio/Shiv Stuti.mp3",      // full-quality original, used by `node tools/media.js` for the video
+    videoStart: 0,                                // seconds into the song where the 29 s video soundtrack starts
+    generated: true                               // fallback: the built-in tune if the song file is missing
+  },
 
   footer: { tagline: "With love, blessings & togetherness", familyHi: "पाण्डेय परिवार", familyEn: "Pandey Pariwar" },
 

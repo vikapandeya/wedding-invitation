@@ -95,3 +95,14 @@ One-time setup, about 5 minutes:
 5. Paste the URL into `js/config.js` as `guestLog: { sheetUrl: "https://script.google.com/macros/s/…/exec" }`, then commit and push.
 
 Once it is on, the card form shows guests a small note: "Your name will be shared with the family". Set `sheetUrl: ""` to turn the log off.
+
+## Music (website + video)
+
+- **Website:** the 🎵 button plays `music.src` (`assets/audio/shiv-stuti.mp3`, a light 96 kbps copy). It loops and starts only when a guest taps it. If the file can't load, the built-in tune plays instead.
+- **Video invitation:** the soundtrack is cut from `music.videoSrc` (the full-quality original, `assets/audio/Shiv Stuti.mp3`), starting at `music.videoStart` seconds, with fades. The original is **not** pushed to GitHub (see `.gitignore`); it is only needed to remake the video.
+- **To change the song or the start point:** replace the files or `videoStart`, then run `node tools/media.js --audio-only`. This swaps only the video's soundtrack and takes a few seconds. To make the web copy:
+
+  ```
+  ffmpeg -i "assets/audio/Shiv Stuti.mp3" -map_metadata -1 -b:a 96k assets/audio/shiv-stuti.mp3
+  ```
+- **Copyright:** the song is a copyrighted recording on a public site. If GitHub ever takes the site down, delete `music.src` and `music.videoSrc`, then run `node tools/media.js --video`. That remakes the video with the built-in tune and takes a few minutes.

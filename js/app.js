@@ -546,7 +546,7 @@
     opening.classList.add("is-opening");
     setTimeout(done, 1300);
   }
-  /* ---------- Name prompt: shown after "Open Invitation" (or "Skip ›") is tapped, over the blurred card ---------- */
+  /* ---------- Name prompt (required for new visitors): shown after "Open Invitation" (or "Skip ›") is tapped, over the blurred card ---------- */
   function namePromptOpen() { const np = $(".np"); return !!(np && !np.hidden); }
   // Asked on every visit until a name is given; "Skip" only hides it for this visit (a reload in the same tab won't ask again)
   const skippedThisVisit = () => { try { return sessionStorage.getItem("vp-name-skipped") === "1"; } catch (e) { return false; } };
@@ -566,7 +566,6 @@
         <input id="np-name" type="text" maxlength="80" autocomplete="name" enterkeyhint="done" placeholder="जैसे: श्री रमेश शर्मा / Ramesh Sharma">
         <p class="np__err" role="alert" hidden>कृपया अपना नाम लिखें · Please enter your name</p>
         <button class="btn btn--maroon btn--wide gloss" type="submit"><span><span class="hi">आगे बढ़ें</span> · Continue</span></button>
-        <button class="np__skip" type="button" data-np-skip>अभी नहीं · Skip ›</button>
       </form>`;
     opening.appendChild(np);
     content.classList.add("is-blurred"); content.setAttribute("aria-hidden", "true");
@@ -586,8 +585,8 @@
       proceed();
       autoCardPdf(name);
     });
-    $("[data-np-skip]", np).addEventListener("click", proceed);
-    np.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); proceed(); } });
+    // Name is required for new visitors: no Skip, and Escape does not close the prompt
+    np.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); input.focus(); } });
     setTimeout(() => input.focus({ preventScroll: true }), 120);
   }
   $("[data-open]").addEventListener("click", () => enterInvitation(false));
@@ -682,8 +681,15 @@
     musicBtn.addEventListener("click", () => {
       if (!player) {
         if (C.music.src) {
-          const a = new Audio(C.music.src); a.loop = true; a.volume = 0.55; a.addEventListener("error", () => musicBtn.remove());
-          player = { play: () => a.play().catch(() => {}), pause: () => a.pause() };
+          // Song file; if it can't load, fall back to the built-in tune (or hide the button if that's unavailable too)
+          const a = new Audio(C.music.src); a.loop = true; a.volume = 0.6; a.preload = "auto";
+          let fb = null, failed = false;
+          a.addEventListener("error", () => {
+            failed = true; fb = C.music.generated && window.createWeddingMusic && window.createWeddingMusic();
+            if (!fb) { musicBtn.remove(); return; }
+            if (musicBtn.getAttribute("aria-pressed") === "true") fb.play();
+          });
+          player = { play: () => (failed ? fb && fb.play() : a.play().catch(() => {})), pause: () => (failed ? fb && fb.pause() : a.pause()) };
         } else player = window.createWeddingMusic && window.createWeddingMusic();
         if (!player) { musicBtn.remove(); return; }
       }
