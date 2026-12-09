@@ -115,6 +115,8 @@ window.weddingConfig = {
      Empty `src` shows an elegant placeholder tile. */
   /* "Our Memories" section on/off. Set to true to show it again (the posters + video stay in the RSVP section either way). */
   showGallery: false,
+  /* "Important Dates" section — hidden: Programme Schedule + Venues already show the same details */
+  showDates: false,
 
   /* "The Couple" section (portraits) on/off. When off, the menu shows "Family" instead of "Couple". */
   showCouple: false,
@@ -168,12 +170,11 @@ window.weddingConfig = {
   },
 
   /* ---------------- RSVP contacts ----------------
-     Phone numbers are NOT provided yet — fill them in with country code,
-     digits only, e.g. "919876543210". Contacts with an empty phone are hidden. */
+     Country code + digits only. Contacts with an empty phone are hidden. */
   rsvp: {
     familyHi: "पाण्डेय परिवार", familyEn: "Pandey Pariwar",
     contacts: [
-      { name: "Pandey Pariwar", phone: "", whatsapp: "" }
+      { name: "Pandey Pariwar", phone: "919934941508", whatsapp: "919934941508" }
     ]
   },
 

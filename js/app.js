@@ -276,7 +276,7 @@
           </div>`).join("")}
         <div class="family__addr">
           ${A.icon("pin", "family__pin")}
-          <div><p lang="hi">${f.addressHi.join("<br>")}</p><p class="family__addr-en" lang="en">${f.addressEn.join("<br>")}</p></div>
+          <div><p lang="hi">${f.addressHi[0].split(",")[0]}</p><p class="family__addr-en" lang="en">${f.addressEn[0].split(",")[0]}</p></div>
         </div>
       </article>`;
     return `
@@ -311,6 +311,7 @@
           <p class="tl__meta">${e.dayEn} / ${e.dayHi}</p>
           ${e.venueEn ? `<p class="tl__meta tl__venue">${A.icon("pin")} <span>${e.venueHi} · ${e.venueEn}</span></p>` : ""}
           ${e.showTime ? `<p class="tl__meta">${A.icon("clock")} <span>${C.generalTime.hi}<br><small>${C.generalTime.en}</small></span></p>` : ""}
+          ${e.showTime ? calButtons(e) : ""}
         </article>
       </li>`;
   }
@@ -328,6 +329,7 @@
   }
 
   function HighlightCards() {
+    if (C.showDates === false) return "";
     const card = (e, kicker) => `
       <article class="hl${e.highlight ? " hl--main" : ""} reveal">
         ${A.corners()}
@@ -438,33 +440,26 @@
   }
 
   function RSVP() {
+    const fmtPhone = (p) => { const d = digits(p); return d.length === 12 && d.startsWith("91") ? `+91 ${d.slice(2, 7)} ${d.slice(7)}` : "+" + d; };
     const contacts = C.rsvp.contacts.filter((c) => digits(c.phone) || digits(c.whatsapp));
     const contactBtns = contacts.map((c) => `
       <div class="rsvp__contact">
-        <p>${esc(c.name)}</p>
+        ${c.name && c.name !== C.rsvp.familyEn ? `<p>${esc(c.name)}</p>` : ""}
+        ${digits(c.phone) ? `<p class="rsvp__phone"><a href="tel:+${digits(c.phone)}">${fmtPhone(c.phone)}</a></p>` : ""}
         <div class="rsvp__btns">
-          ${digits(c.phone) ? `<a class="btn btn--maroon" href="tel:+${digits(c.phone)}">${A.icon("phone")}<span>📞 Call</span></a>` : ""}
-          ${digits(c.whatsapp || c.phone) ? `<a class="btn btn--green" href="https://wa.me/${digits(c.whatsapp || c.phone)}" target="_blank" rel="noopener">${A.whatsapp()}<span>💬 WhatsApp</span></a>` : ""}
+          ${digits(c.phone) ? `<a class="btn btn--maroon" href="tel:+${digits(c.phone)}">${A.icon("phone")}<span>Call</span></a>` : ""}
+          ${digits(c.whatsapp || c.phone) ? `<a class="btn btn--green" href="https://wa.me/${digits(c.whatsapp || c.phone)}" target="_blank" rel="noopener">${A.whatsapp()}<span>WhatsApp</span></a>` : ""}
         </div>
       </div>`).join("");
-    const all = [evById("tilak"), evById("wedding")];
     return `
     <section class="sec sec--ivory" id="rsvp" aria-labelledby="rsvp-h">
       ${heading("सादर आमंत्रण", "You Are Cordially Invited").replace("<h2>", '<h2 id="rsvp-h">')}
       <div class="rsvp card-frame reveal">${FLOWERS}
         ${A.corners()}
         <p class="rsvp__msg">“आपकी गरिमामयी उपस्थिति हमारे इस शुभ अवसर की शोभा बढ़ाएगी।”</p>
-        <p class="rsvp__time">${A.icon("clock")} <span>${C.generalTime.hi}<br><em>${C.generalTime.en}</em></span></p>
         <p class="rsvp__label">RSVP</p>
         <p class="rsvp__family"><span class="hi">${C.rsvp.familyHi}</span><span class="en">${C.rsvp.familyEn}</span></p>
         ${contactBtns}
-        <div class="rsvp__cal">
-          <p class="rsvp__cal-h">${A.icon("calendar")} Add to Calendar</p>
-          <div class="cal-grid">
-            ${all.map((e) => `<a class="btn btn--ghost" href="${googleCal(e)}" target="_blank" rel="noopener">${A.icon("calendar")}<span>Google · ${e.nameEn}</span></a>`).join("")}
-            <a class="btn btn--maroon" href="${icsHref(all)}" download="vikash-payal-wedding.ics">${A.icon("download")}<span>Apple / iCal · Download .ics</span></a>
-          </div>
-        </div>
         <a class="btn btn--green btn--wide" href="${shareUrl()}" target="_blank" rel="noopener" data-share>${A.whatsapp()}<span>WhatsApp पर निमंत्रण भेजें</span></a>
       </div>
       ${C.card && C.card.src ? `
