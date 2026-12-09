@@ -94,7 +94,15 @@ One-time setup, about 5 minutes:
 4. Copy the **Web app URL** (it ends in `/exec`).
 5. Paste the URL into `js/config.js` as `guestLog: { sheetUrl: "https://script.google.com/macros/s/…/exec" }`, then commit and push.
 
-Once it is on, the card form shows guests a small note: "Your name will be shared with the family". Set `sheetUrl: ""` to turn the log off.
+Set `sheetUrl: ""` to turn the log off.
+
+**What each row shows:** time, visitor ID (random, per phone), visit number, what happened, name, device, browser, link, and at the end **Phone model, OS, Screen, Language**.
+
+- Phone model is exact on Android, as brand plus model code, e.g. "Samsung SM-A155F" or "Vivo V2134". Search the code online to see the phone's name.
+- On iPhone it is a best guess from the screen size, e.g. "iPhone 12 / 13 / 14 (incl. Pro)", because Apple hides the exact model.
+- Websites cannot read the phone owner's name, phone number or location; the only name is the one the guest types.
+
+**Updating the script later:** paste the new `tools/guest-log.gs` into Apps Script, click 💾 Save, then **Deploy → Manage deployments → ✏️ → Version: New version → Deploy**. The URL stays the same. New columns are added at the end of the existing tabs, and old rows are not changed.
 
 ## Music (website + video)
 

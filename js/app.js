@@ -27,14 +27,55 @@
     return v;
   };
   const device = () => { const u = navigator.userAgent; return /iPhone|iPad|iPod/.test(u) ? "iPhone/iPad" : /Android/.test(u) ? "Android" : /Windows/.test(u) ? "Windows" : /Mac/.test(u) ? "Mac" : "Other"; };
+  // Phone details for the guest log: model (exact on Android Chrome, best guess on iPhone), OS version, screen, language.
+  // Nothing here asks the guest for permission and nothing personal (name, number, location) is readable by a website.
+  const IPHONES = {
+    "320x568": "iPhone 5s / SE (1st gen)", "375x667": "iPhone 6/7/8 / SE (2nd–3rd gen)", "414x736": "iPhone 6/7/8 Plus",
+    "375x812": "iPhone X / XS / 11 Pro / 12–13 mini", "414x896@2": "iPhone XR / 11", "414x896@3": "iPhone XS Max / 11 Pro Max",
+    "390x844": "iPhone 12 / 13 / 14 (incl. Pro)", "428x926": "iPhone 12–13 Pro Max / 14 Plus", "393x852": "iPhone 14 Pro / 15 / 15 Pro / 16",
+    "430x932": "iPhone 14 Pro Max / 15 Plus / 15 Pro Max / 16 Plus", "402x874": "iPhone 16 Pro / 17 / 17 Pro",
+    "440x956": "iPhone 16 Pro Max / 17 Pro Max", "420x912": "iPhone Air"
+  };
+  const BRANDS = [[/^SM-|^Galaxy|^GT-/i, "Samsung"], [/^(RMX)/i, "Realme"], [/^(CPH|PH[A-Z]M)/i, "Oppo/OnePlus"], [/^V\d{4}|^vivo/i, "Vivo"],
+    [/^(Redmi|POCO|Mi |M\d{4}|2\d{3}[A-Z0-9]{3,})/i, "Xiaomi/Redmi/POCO"], [/^Pixel/i, "Google"], [/^moto|^XT\d/i, "Motorola"],
+    [/^(IN\d|AC\d|NE\d|LE\d|KB\d|GM\d|HD\d|EB\d|DN\d)/, "OnePlus"], [/^(Infinix|X6\d{2})/i, "Infinix"], [/^(TECNO|[A-Z]{2}\d[a-z]?$)/, "Tecno"],
+    [/^(Nokia|TA-)/i, "Nokia"], [/^(A\d{3}|Nothing)/i, "Nothing"], [/^(LAVA|LXX)/i, "Lava"], [/^(iQOO|I2\d{3})/i, "iQOO"], [/^(Lenovo|TB-)/i, "Lenovo"]];
+  const androidName = (m) => { m = String(m || "").trim(); if (!m || m === "K") return ""; const b = BRANDS.find(([re]) => re.test(m)); return b && !m.toLowerCase().startsWith(b[1].toLowerCase().split("/")[0]) ? `${b[1]} ${m}` : m; };
+  let phoneInfoP = null;
+  const phoneInfo = () => phoneInfoP || (phoneInfoP = (async () => {
+    const u = navigator.userAgent, sw = Math.min(screen.width, screen.height), sh = Math.max(screen.width, screen.height), dpr = Math.round(window.devicePixelRatio || 1);
+    const info = { model: "", os: "", screen: `${screen.width}×${screen.height}`, lang: (navigator.language || "").slice(0, 12) };
+    const uaModel = (u.match(/Android [\d.]+; (?:[a-z]{2}[-_][a-z]{2}; )?([^;)]+?)(?: Build|\))/i) || [])[1];
+    let hi = {};
+    try { if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) hi = await Promise.race([navigator.userAgentData.getHighEntropyValues(["model", "platformVersion"]), new Promise((r) => setTimeout(() => r({}), 800))]); } catch (e) {}
+    if (/Android/.test(u)) {
+      info.model = androidName(hi.model) || androidName(uaModel) || "Android phone";
+      const v = hi.platformVersion ? hi.platformVersion.split(".")[0] : (u.match(/Android ([\d.]+)/) || [])[1];
+      info.os = v ? "Android " + v : "Android";
+    } else if (/iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1)) {
+      info.model = "iPad"; info.os = "iPadOS " + ((u.match(/OS (\d+)[_\d]*/) || [])[1] || "");
+    } else if (/iPhone|iPod/.test(u)) {
+      info.model = IPHONES[`${sw}x${sh}@${dpr}`] || IPHONES[`${sw}x${sh}`] || "iPhone";
+      info.os = "iOS " + ((u.match(/OS (\d+(?:_\d+)?)/) || [])[1] || "").replace("_", ".");
+    } else {
+      info.model = /Windows/.test(u) ? "Windows computer" : /Mac/.test(u) ? "Mac computer" : /Linux/.test(u) ? "Linux computer" : "Other";
+      info.os = /Windows NT 10/.test(u) ? "Windows 10/11" : /Mac OS X/.test(u) ? "macOS" : "";
+    }
+    info.os = info.os.trim();
+    return info;
+  })());
   // Send one row to the family's private Google Sheet (fire-and-forget; never blocks the guest)
   const guestLog = (event, name) => {
     const G = C.guestLog;
     if (isLocal || !G || !G.sheetUrl || !window.fetch) return;
-    try {
-      fetch(G.sheetUrl, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ event, name: name || "", vid: visitorId(), visit: +store.get("vp-visits") || 1, device: device(), browser: browser(), link: location.search.slice(0, 200) }) }).catch(() => {});
-    } catch (e) {}
+    const visit = +store.get("vp-visits") || 1, link = location.search.slice(0, 200);
+    phoneInfo().catch(() => ({})).then((p) => {
+      try {
+        fetch(G.sheetUrl, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ event, name: name || "", vid: visitorId(), visit, device: device(), browser: browser(), link,
+            model: p.model || "", os: p.os || "", screen: p.screen || "", lang: p.lang || "" }) }).catch(() => {});
+      } catch (e) {}
+    });
   };
   // Count something once per browser on the Abacus counter
   const countHit = (key, flag) => {
