@@ -1056,3 +1056,84 @@ h1, h2, h3, .sp__hi, .sp__intro, .house__text p, .message__hi { text-wrap: balan
 /* soft "write your name" hint in the name boxes */
 #np-name::placeholder, #pc-name::placeholder { color: rgba(90,40,30,.42); font-style: italic; font-size: .92em; opacity: 1; }
 #np-name:focus::placeholder, #pc-name:focus::placeholder { color: rgba(90,40,30,.28); }
+
+/* VP logo image (replaces the V&P laurel monogram) */
+.monogram.monogram--logo { height: auto; aspect-ratio: 640 / 471; display: block; }
+.monogram--logo img { display: block; width: 100%; height: auto; filter: drop-shadow(0 0 6px rgba(255, 210, 130, .35)); }
+.monogram--opening.monogram--logo { width: 120px; }
+.monogram--footer.monogram--logo { width: 150px; margin-bottom: 14px; }
+.monogram--couple.monogram--logo { width: 170px; margin: 0 auto; }
+@media (min-width: 768px) { .monogram--opening.monogram--logo { width: 136px; } }
+@media (max-height: 820px) { .monogram--opening.monogram--logo { width: 88px; } }
+@media (max-height: 820px) and (min-width: 768px) { .monogram--opening.monogram--logo { width: 108px; } }
+@media (max-height: 560px) { .monogram--opening.monogram--logo { width: 64px; } }
+.topnav__brand img { display: block; height: 46px; width: auto; }
+
+/* Animated VP logo (menu + footer) — 7 s loop, no black, no up/down drifting:
+   1. the gold P + swoosh draws itself around like a ring of light   2. the red V drops in and settles
+   3. the red top arc sweeps across   4. shine + gold sparkles   5. holds, then softly dissolves and starts again */
+@property --vp-sweep { syntax: "<angle>"; inherits: false; initial-value: 400deg; }
+@property --vp-wipe { syntax: "<percentage>"; inherits: false; initial-value: 130%; }
+.vpa { position: relative; display: block; width: 100%; aspect-ratio: 640 / 471; }
+.topnav__brand .vpa { width: 63px; height: 46px; }
+.vpa__l { position: absolute; inset: 0; width: 100%; height: 100%; }
+.vpa__gold {
+  -webkit-mask: conic-gradient(from -100deg at 52% 60%, #000 var(--vp-sweep), transparent calc(var(--vp-sweep) + 30deg));
+          mask: conic-gradient(from -100deg at 52% 60%, #000 var(--vp-sweep), transparent calc(var(--vp-sweep) + 30deg));
+  animation: vpGold 7s linear infinite; }
+.vpa__v { transform-origin: 32% 40%; animation: vpV 7s cubic-bezier(.2, .8, .25, 1) infinite; }
+.vpa__arc {
+  -webkit-mask: linear-gradient(100deg, #000 var(--vp-wipe), transparent calc(var(--vp-wipe) + 18%));
+          mask: linear-gradient(100deg, #000 var(--vp-wipe), transparent calc(var(--vp-wipe) + 18%));
+  animation: vpArc 7s ease-out infinite; }
+.vpa::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  -webkit-mask: url("../assets/art/logo-vp.webp") center / contain no-repeat; mask: url("../assets/art/logo-vp.webp") center / contain no-repeat;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 250, 235, .95) 48%, #fff 50%, rgba(255, 250, 235, .95) 52%, transparent 62%) 160% 0 / 260% 100% no-repeat;
+  animation: vpShine 7s ease-in-out infinite; }
+.vpa__spark { position: absolute; width: 15%; aspect-ratio: 1; margin: -7.5% 0 0 -7.5%; pointer-events: none; transform: scale(0);
+  background: radial-gradient(circle, #fff 0 18%, #FFF1C6 30%, #F2C55C 60%);
+  clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+  filter: drop-shadow(0 0 4px rgba(255, 226, 150, .9)); animation: vpSpark 7s ease-in-out infinite; }
+.vpa__spark--1 { left: 68%; top: 14%; animation-delay: .1s; }
+.vpa__spark--2 { left: 4%;  top: 79%; animation-delay: .45s; }
+.vpa__spark--3 { left: 97%; top: 58%; animation-delay: .8s; }
+.vpa__spark--4 { left: 50%; top: 4%;  animation-delay: 1.15s; width: 11%; margin: -5.5% 0 0 -5.5%; }
+.topnav__brand .vpa__spark { width: 22%; margin: -11% 0 0 -11%; }
+.footer .vpa__l, .footer .vpa::after { animation-delay: .3s; }
+
+@keyframes vpGold {
+  0%   { --vp-sweep: -40deg; opacity: 1; filter: brightness(1.5) drop-shadow(0 0 10px rgba(255, 214, 140, .9)); }
+  24%  { --vp-sweep: 400deg; filter: brightness(1.35) drop-shadow(0 0 14px rgba(255, 214, 140, .9)); }
+  36%, 86% { --vp-sweep: 400deg; opacity: 1; filter: brightness(1) drop-shadow(0 0 6px rgba(255, 210, 130, .35)); }
+  100% { --vp-sweep: 400deg; opacity: 0; filter: brightness(1.7) blur(3px); }
+}
+@keyframes vpV {
+  0%, 16% { opacity: 0; transform: scale(2.3) rotate(-14deg); filter: blur(10px) brightness(1.9); }
+  27%  { opacity: 1; transform: scale(.93) rotate(1deg); filter: blur(0) brightness(1.15); }
+  32%  { transform: scale(1.05) rotate(0); }
+  37%, 86% { opacity: 1; transform: none; filter: none; }
+  100% { opacity: 0; transform: none; filter: brightness(1.7) blur(3px); }
+}
+@keyframes vpArc {
+  0%, 28% { --vp-wipe: -20%; opacity: 1; }
+  40%, 86% { --vp-wipe: 130%; opacity: 1; filter: none; }
+  100% { --vp-wipe: 130%; opacity: 0; filter: brightness(1.7) blur(3px); }
+}
+@keyframes vpShine {
+  0%, 42% { opacity: 0; background-position: 160% 0; }
+  44% { opacity: 1; background-position: 160% 0; }
+  58% { opacity: 1; background-position: -60% 0; }
+  60%, 100% { opacity: 0; background-position: -60% 0; }
+}
+@keyframes vpSpark {
+  0%, 44% { transform: scale(0) rotate(0); opacity: 0; }
+  50% { transform: scale(1) rotate(45deg); opacity: 1; }
+  57% { transform: scale(0) rotate(90deg); opacity: 0; }
+  66% { transform: scale(0) rotate(90deg); opacity: 0; }
+  71% { transform: scale(.75) rotate(135deg); opacity: 1; }
+  77%, 100% { transform: scale(0) rotate(180deg); opacity: 0; }
+}
+/* "Reduce motion" / Windows animation effects off: whole logo stays, only the gentle shine passes */
+@media (prefers-reduced-motion: reduce) {
+  .vpa::after { animation: vpShine 7s ease-in-out infinite !important; }
+}

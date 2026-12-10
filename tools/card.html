@@ -73,6 +73,7 @@
   .medal { position: relative; width: 120px; height: 120px; display: grid; place-items: center; }
   .medal .laurel { position: absolute; inset: -6px; width: 132px; height: 132px; }
   .medal .core { width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 40% 30%, #8a1d2b, var(--maroon)); border: 3px solid var(--gold); box-shadow: 0 0 0 2px #FFF8E8, 0 0 0 4px rgba(201,162,74,.7), 0 8px 18px -6px rgba(91,15,24,.7); }
+  .medal--logo img { width: 116px; height: auto; display: block; filter: drop-shadow(0 3px 6px rgba(91,15,24,.25)); }
   .medal .core span { font-family: var(--en); font-weight: 700; font-size: 34px; letter-spacing: -.02em; }
   .fams { display: grid; grid-template-columns: 1fr 1px 1fr; gap: 12px; text-align: center; }
   .fams .sep { background: linear-gradient(180deg, transparent, var(--gold), transparent); }
@@ -167,7 +168,7 @@
     <p class="msg-en">${C.message.en}</p>
     <div class="names">
       <div><p class="nm-hi">${C.groom.nameHi}</p><p class="nm-hi2">(${C.groom.nicknameHi})</p><p class="nm-en">${C.groom.name}</p><p class="nm-en2">(${C.groom.nickname})</p></div>
-      <div class="medal">${A.laurel()}<div class="core"><span class="foil">${C.monogram}</span></div></div>
+      <div class="medal medal--logo"><img src="${art("logo-vp")}" alt=""></div>
       <div><p class="nm-hi">${C.bride.nameHi}</p><p class="nm-hi2">(${C.bride.nicknameHi})</p><p class="nm-en">${C.bride.name}</p><p class="nm-en2">(${C.bride.nickname})</p></div>
     </div>
     <div class="fams">${fam(G)}<span class="sep"></span>${fam(B)}</div>

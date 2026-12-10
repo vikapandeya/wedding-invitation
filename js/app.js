@@ -195,11 +195,15 @@
   };
 
   /* ================= COMPONENTS ================= */
-  // V&P monogram logo (laurel + letters); used on the opening screen and in the footer
+  // Animated VP logo (menu + footer): built from 3 layers — gold P + swoosh, red V, red top arc — plus sparkles.
+  // Each cycle the gold ring draws itself around, the V drops in, the arc sweeps over, a shine + sparkles play, then it repeats.
+  const vpAnim = () => `<span class="vpa" aria-hidden="true">` +
+    ["gold", "v", "arc"].map((k) => `<img class="vpa__l vpa__${k}" src="assets/art/logo-vp-${k}.webp" alt="" width="640" height="471" decoding="async">`).join("") +
+    `<i class="vpa__spark vpa__spark--1"></i><i class="vpa__spark vpa__spark--2"></i><i class="vpa__spark vpa__spark--3"></i><i class="vpa__spark vpa__spark--4"></i></span>`;
+  // VP logo (red V, gold P + swoosh — assets/art/logo-vp.webp); opening screen, footer, couple section
   const monogramLogo = (cls) => `
-        <div class="monogram ${cls}" role="img" aria-label="${C.groom.name} &amp; ${C.bride.name} monogram">
-          ${A.laurel()}
-          <span class="monogram__text foil" aria-hidden="true">${C.monogram.charAt(0)}<i>&amp;</i>${C.monogram.charAt(1)}</span>
+        <div class="monogram monogram--logo ${cls}" role="img" aria-label="${C.groom.name} &amp; ${C.bride.name} — VP logo">
+          ${/vp-anim/.test(cls) ? vpAnim() : '<img src="assets/art/logo-vp.webp" alt="" width="640" height="471" decoding="async">'}
         </div>`;
   const coupleNav = C.showCouple === false ? ["family", "Family"] : ["couple", "Couple"];
 
@@ -223,7 +227,7 @@
 
   function TopNav() {
     const items = [["home", "Home"], coupleNav, ["events", "Events"], ["venue", "Venue"], ...(C.showGallery === false ? [] : [["gallery", "Gallery"]]), ["rsvp", "RSVP"]];
-    return `<a class="topnav__brand" href="#home" aria-label="Home">${C.groom.name.charAt(0)}<span>&amp;</span>${C.bride.name.charAt(0)}</a>
+    return `<a class="topnav__brand vp-anim" href="#home" aria-label="Home — ${C.groom.name} &amp; ${C.bride.name}">${vpAnim()}</a>
       <ul>${items.map(([id, l]) => `<li><a href="#${id}" data-nav="${id}">${l}</a></li>`).join("")}
         <li><button class="topnav__card gloss" type="button" data-pc-open aria-label="Make your personal invitation card">${A.icon("card")}<span>My Card</span></button></li></ul>`;
   }
@@ -295,10 +299,7 @@
       ${heading("वर-वधू", "The Couple").replace("<h2>", '<h2 id="couple-h">')}
       <div class="couple">
         ${person(C.groom, "वर", "The Groom", C.portraits.groom)}
-        <div class="monogram reveal" aria-label="Monogram ${C.monogram}">
-          ${A.laurel()}
-          <span class="monogram__text foil">${C.monogram.charAt(0)}<i>&amp;</i>${C.monogram.charAt(1)}</span>
-        </div>
+        ${monogramLogo("monogram--couple reveal")}
         ${person(C.bride, "वधू", "The Bride", C.portraits.bride)}
       </div>
     </section>`;
@@ -535,7 +536,7 @@
       <div class="footer__mandala" aria-hidden="true">${A.mandala("spin spin--slow")}</div>
       <div class="footer__inner">
         <img class="footer__elephants" src="assets/art/elephants.webp" alt="" width="424" height="136" loading="lazy" decoding="async">
-        ${monogramLogo("monogram--footer")}
+        ${monogramLogo("monogram--footer vp-anim")}
         <p class="invocation">${C.invocation}</p>
         <p class="footer__names"><span class="script foil">${C.groom.name}</span> <span class="footer__heart" aria-label="and">♥</span> <span class="script foil">${C.bride.name}</span></p>
         <p class="footer__date">${evById("wedding").dateEn}</p>
