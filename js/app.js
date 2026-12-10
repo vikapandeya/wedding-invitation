@@ -599,7 +599,7 @@
         <h2 class="np__h" id="np-h"><span class="hi">आपका शुभ नाम?</span><span class="en">May we know your name?</span></h2>
         <p class="np__sub">निमंत्रण पत्र पर आपका नाम लिखा जाएगा · Your invitation will be addressed to you</p>
         <label class="sr-only" for="np-name">आपका नाम · Your name</label>
-        <input id="np-name" type="text" maxlength="80" autocomplete="name" enterkeyhint="done" placeholder="जैसे: श्री रमेश शर्मा / Ramesh Sharma">
+        <input id="np-name" type="text" maxlength="80" autocomplete="name" enterkeyhint="done" placeholder="अपना शुभ नाम लिखें · Your name">
         <p class="np__err" role="alert" hidden>कृपया अपना नाम लिखें · Please enter your name</p>
         <button class="btn btn--maroon btn--wide gloss" type="submit"><span><span class="hi">आगे बढ़ें</span> · Continue</span></button>
       </form>`;
@@ -783,7 +783,7 @@
         <h2 class="pc__h" id="pc-h"><span class="hi">आपके नाम का निमंत्रण पत्र</span><span class="en">Your Personal Invitation Card</span></h2>
         <form class="pc__form" novalidate>
           <label for="pc-name"><span class="hi">आपका नाम</span> · Your name</label>
-          <input id="pc-name" type="text" maxlength="80" autocomplete="name" enterkeyhint="done" placeholder="जैसे: श्री रमेश शर्मा / Ramesh Sharma">
+          <input id="pc-name" type="text" maxlength="80" autocomplete="name" enterkeyhint="done" placeholder="अपना शुभ नाम लिखें · Your name">
           <p class="pc__hint">हिंदी या English — किसी में भी लिखें। कार्ड पर “आदरणीय” के नीचे आपका नाम छपेगा।</p>
           <p class="pc__err" role="alert" hidden>कृपया अपना नाम लिखें · Please enter your name</p>
           <button class="btn btn--maroon btn--wide gloss" type="submit">${A.icon("rsvp")}<span><span class="hi">कार्ड बनाएं</span> · Create my card</span></button>
