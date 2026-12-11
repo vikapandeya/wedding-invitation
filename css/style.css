@@ -1102,9 +1102,9 @@ h1, h2, h3, .sp__hi, .sp__intro, .house__text p, .message__hi { text-wrap: balan
 .footer .vpa__l, .footer .vpa::after { animation-delay: .3s; }
 
 @keyframes vpGold {
-  0%   { --vp-sweep: -40deg; opacity: 1; filter: brightness(1.5) drop-shadow(0 0 10px rgba(255, 214, 140, .9)); }
-  24%  { --vp-sweep: 400deg; filter: brightness(1.35) drop-shadow(0 0 14px rgba(255, 214, 140, .9)); }
-  36%, 86% { --vp-sweep: 400deg; opacity: 1; filter: brightness(1) drop-shadow(0 0 6px rgba(255, 210, 130, .35)); }
+  0%   { --vp-sweep: -40deg; opacity: 1; filter: brightness(1.5); }
+  24%  { --vp-sweep: 400deg; filter: brightness(1.35); }
+  36%, 86% { --vp-sweep: 400deg; opacity: 1; filter: brightness(1); }
   100% { --vp-sweep: 400deg; opacity: 0; filter: brightness(1.7) blur(3px); }
 }
 @keyframes vpV {
@@ -1137,3 +1137,41 @@ h1, h2, h3, .sp__hi, .sp__intro, .house__text p, .message__hi { text-wrap: balan
 @media (prefers-reduced-motion: reduce) {
   .vpa::after { animation: vpShine 7s ease-in-out infinite !important; }
 }
+
+/* Music button: Hindi part of the label in the Hindi font; gold when music is playing */
+.fab--music .fab__lbl b { font-family: var(--f-hi); font-weight: 600; }
+.fab--music[aria-pressed="true"] { background: linear-gradient(180deg, #E8C878, #C9A24A); color: var(--maroon); }
+
+/* Phones: floating buttons become small round icons so they don't cover the content */
+@media (max-width: 767px) {
+  .fab-wrap { left: 10px; right: 10px; bottom: calc(var(--nav-h) + var(--safe-b) + 8px); }
+  .fab, .fab--wa.is-compact, body.at-top .fab--music { width: 42px; min-width: 42px; max-width: 42px; height: 42px; min-height: 42px; padding: 0; justify-content: center; gap: 0; }
+  .fab .fab__lbl { display: none; }
+  .fab .ico, .fab svg { width: 20px; height: 20px; }
+  .fab--music .ico-off { display: none; }
+  .fab--music .ico-on { display: block; }
+  /* music off: a soft gold ring pulses a few times to invite a tap */
+  .fab--music[aria-pressed="false"] { animation: fabInvite 2.4s ease-out 1.5s 4; }
+}
+@keyframes fabInvite { 0% { box-shadow: 0 0 0 0 rgba(232, 200, 120, .75); } 70%, 100% { box-shadow: 0 0 0 12px rgba(232, 200, 120, 0); } }
+
+/* RSVP contact buttons: two-line labels, centred */
+.rsvp__btns .btn { justify-content: center; }
+.rsvp__btns .btn__2l small { font-size: 12.5px; }
+.rsvp__btns .btn__2l .hi { font-size: 15px; }
+@media (max-width: 480px) { .rsvp__btns { grid-template-columns: 1fr; } }
+
+/* Glow on the whole logo (not inside the masked layers, which clipped it into a box) */
+.vpa__l, .monogram--logo .vpa__l, .topnav__brand .vpa__l { filter: none; }
+.vpa { animation: vpHalo 7s linear infinite; }
+.footer .vpa { animation-delay: .3s; }
+@keyframes vpHalo {
+  0%   { filter: drop-shadow(0 0 8px rgba(255, 214, 140, .8)); }
+  24%  { filter: drop-shadow(0 0 14px rgba(255, 214, 140, .9)); }
+  36%, 86% { filter: drop-shadow(0 0 6px rgba(255, 210, 130, .35)); }
+  100% { filter: drop-shadow(0 0 0 rgba(255, 210, 130, 0)); }
+}
+/* Personal-link opening (longer text): logo goes to the top-left corner on screens up to 900px tall so the Open button stays visible */
+@media (max-height: 900px) { .opening__inner--guest .monogram--opening.monogram--logo { position: fixed; top: 10px; left: 12px; z-index: 3; margin: 0; width: 88px; } }
+@media (max-height: 900px) and (min-width: 768px) { .opening__inner--guest .monogram--opening.monogram--logo { top: 16px; left: 22px; width: 108px; } }
+@media (max-height: 560px) { .opening__inner--guest .monogram--opening.monogram--logo { width: 64px; top: 6px; left: 8px; } }

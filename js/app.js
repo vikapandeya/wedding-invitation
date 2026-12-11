@@ -217,7 +217,7 @@
           <span class="script">${C.groom.name}</span><span class="amp">&amp;</span><span class="script">${C.bride.name}</span>
         </h1>
         <p class="opening__date">${evById("wedding").dateEn}</p>
-        ${monogramLogo("monogram--opening")}
+        ${monogramLogo("monogram--opening vp-anim")}
         ${linkGuest ? `<p class="opening__guest">आदरणीय <b>${esc(linkGuest)}</b><span>सपरिवार सादर आमंत्रित · You &amp; family are cordially invited</span></p>` : ""}
         <button class="open-btn" type="button" data-open>
           <span class="hi">आमंत्रण खोलें</span><span class="en">Open Invitation</span>
@@ -489,8 +489,8 @@
         ${c.name && c.name !== C.rsvp.familyEn ? `<p>${esc(c.name)}</p>` : ""}
         ${digits(c.phone) ? `<p class="rsvp__phone"><a href="tel:+${digits(c.phone)}">${fmtPhone(c.phone)}</a></p>` : ""}
         <div class="rsvp__btns">
-          ${digits(c.phone) ? `<a class="btn btn--maroon" href="tel:+${digits(c.phone)}">${A.icon("phone")}<span>Call</span></a>` : ""}
-          ${digits(c.whatsapp || c.phone) ? `<a class="btn btn--green" href="https://wa.me/${digits(c.whatsapp || c.phone)}" target="_blank" rel="noopener">${A.whatsapp()}<span>WhatsApp</span></a>` : ""}
+          ${digits(c.phone) ? `<a class="btn btn--maroon" href="tel:+${digits(c.phone)}">${A.icon("phone")}<span class="btn__2l"><span class="hi">कॉल करें</span><small>Call</small></span></a>` : ""}
+          ${digits(c.whatsapp || c.phone) ? `<a class="btn btn--green" href="https://wa.me/${digits(c.whatsapp || c.phone)}" target="_blank" rel="noopener">${A.whatsapp()}<span class="btn__2l"><span class="hi">WhatsApp संदेश</span><small>Message us</small></span></a>` : ""}
         </div>
       </div>`).join("");
     return `
@@ -549,8 +549,8 @@
 
   function Fabs() {
     const music = C.music && (C.music.src || C.music.generated) ? `
-      <button class="fab fab--music" type="button" data-music aria-pressed="false" aria-label="Music Off — tap to play music">
-        ${A.icon("musicOff", "ico-off")}${A.icon("music", "ico-on")}<span class="fab__lbl">Music Off</span>
+      <button class="fab fab--music" type="button" data-music aria-pressed="false" aria-label="Play music — संगीत चलाएँ">
+        ${A.icon("musicOff", "ico-off")}${A.icon("music", "ico-on")}<span class="fab__lbl"><b lang="hi">संगीत चलाएँ</b> · Play Music</span>
       </button>` : "";
     return `
       <a class="fab fab--wa" href="${shareUrl()}" target="_blank" rel="noopener" data-share aria-label="WhatsApp पर निमंत्रण भेजें — share invitation on WhatsApp">
@@ -733,8 +733,8 @@
       const on = musicBtn.getAttribute("aria-pressed") !== "true";
       if (on) player.play(); else player.pause();
       musicBtn.setAttribute("aria-pressed", String(on));
-      musicBtn.setAttribute("aria-label", on ? "Music On — tap to stop music" : "Music Off — tap to play music");
-      $(".fab__lbl", musicBtn).textContent = on ? "Music On" : "Music Off";
+      musicBtn.setAttribute("aria-label", on ? "Music on — tap to stop" : "Play music — संगीत चलाएँ");
+      $(".fab__lbl", musicBtn).innerHTML = on ? '<b lang="hi">संगीत चालू</b> · Music On' : '<b lang="hi">संगीत चलाएँ</b> · Play Music';
     });
   }
 
