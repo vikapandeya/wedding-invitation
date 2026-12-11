@@ -133,6 +133,7 @@
     phone: `<path d="M5 3.5 H9 L10.5 8 L8.2 9.6 C9.3 12 11.9 14.7 14.4 15.8 L16 13.5 L20.5 15 V19 C20.5 20 19.6 20.6 18.6 20.5 C10.8 19.7 4.3 13.2 3.5 5.4 C3.4 4.4 4 3.5 5 3.5Z"/>`,
     calendar: `<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10 H20.5 M8 3 V7 M16 3 V7 M12 13 V17 M10 15 H14"/>`,
     download: `<path d="M12 4 V15 M7 10.5 L12 15.5 L17 10.5 M5 20 H19"/>`,
+    bell: `<path d="M6 16.5 V11 a6 6 0 0 1 12 0 V16.5 L19.5 18 H4.5 Z"/><path d="M10 20.5 a2 2 0 0 0 4 0"/><path d="M12 3.2 V5"/>`,
     music: `<path d="M9 18 V6 L20 4 V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>`,
     musicOff: `<path d="M9 18 V6 L20 4 V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/><path d="M3 3 L21 21"/>`,
     close: `<path d="M6 6 L18 18 M18 6 L6 18"/>`,

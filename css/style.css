@@ -1263,3 +1263,17 @@ h1, h2, h3, .sp__hi, .sp__intro, .house__text p, .message__hi { text-wrap: balan
 @keyframes vcPop { 50% { transform: scale(1.25); color: #FFE7A3; } }
 /* Side-slide entrances must never widen the page on phones */
 .sec { overflow-x: clip; }
+
+/* Reminders: "याद दिलाएँ · Remind me" */
+.btn--remind .btn__2l .hi { font-size: 16px; }
+.btn--remind .btn__2l small { font-size: 12.5px; }
+.btn--remind .ico { animation: bellRing 4s ease-in-out 1.5s infinite; transform-origin: 50% 15%; }
+@keyframes bellRing { 0%, 80%, 100% { transform: rotate(0); } 84% { transform: rotate(14deg); } 88% { transform: rotate(-12deg); } 92% { transform: rotate(8deg); } 96% { transform: rotate(-4deg); } }
+.tl__card .cal-btns .btn--remind { white-space: normal; }
+.remind { max-width: 460px; margin: 30px auto 0; padding: 18px 18px 20px; text-align: center; border-radius: 14px;
+  border: 1px solid rgba(201,162,74,.55); background: linear-gradient(180deg, #FFFDF6, #FBF1DC); box-shadow: 0 12px 26px -20px rgba(91,15,24,.55); }
+.remind__txt { display: flex; flex-direction: column; gap: 2px; margin: 0 0 14px; }
+.remind__txt .hi { font-family: var(--f-hi); font-size: 18px; font-weight: 700; color: var(--maroon); line-height: 1.5; }
+.remind__txt .en { font-size: 16px; font-style: italic; color: var(--brown); }
+.remind__btns { display: grid; gap: 10px; }
+.remind__btns .btn { width: 100%; }

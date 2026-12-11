@@ -168,24 +168,39 @@
   const calTitle = (ev) => `${C.groom.name} & ${C.bride.name} — ${ev.nameEn} (${ev.nameHi})`;
   const calDetails = (ev) => (ev.showTime ? C.generalTime.en + " · " : "") + "You are cordially invited. — " + C.rsvp.familyEn;
   const calLocation = (ev) => { const v = venueById(ev.id); return v ? v.mapsQuery : ev.venueEn || ""; };
-  const googleCal = (ev) => "https://calendar.google.com/calendar/render?action=TEMPLATE" +
-    "&text=" + encodeURIComponent(calTitle(ev)) + "&dates=" + ymd(ev.date) + "/" + nextDay(ev.date) +
-    "&details=" + encodeURIComponent(calDetails(ev)) + "&location=" + encodeURIComponent(calLocation(ev));
+  // Timed events (Tilak & Wedding, showTime: true) start at the muhurat time from weddingDateTime ("T19:00:00+05:30");
+  // all other ceremonies stay all-day because their times are not fixed.
+  const evStart = (ev) => ev.showTime ? new Date(ev.date + C.weddingDateTime.slice(10)) : null;
+  const utc = (d) => d.toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+  const calRange = (ev) => { const s = evStart(ev); return s ? [utc(s), utc(new Date(s.getTime() + 4 * 3600e3))] : null; };
+  const googleCal = (ev) => { const r = calRange(ev);
+    return "https://calendar.google.com/calendar/render?action=TEMPLATE" +
+      "&text=" + encodeURIComponent(calTitle(ev)) + "&dates=" + (r ? r.join("/") : ymd(ev.date) + "/" + nextDay(ev.date)) +
+      "&ctz=Asia/Kolkata&details=" + encodeURIComponent(calDetails(ev)) + "&location=" + encodeURIComponent(calLocation(ev)); };
   const icsEsc = (s) => s.replace(/\\/g, "\\\\").replace(/([,;])/g, "\\$1");
+  // Phone-calendar file; timed events carry two alerts: 1 day before and 3 hours before
   const icsHref = (events) => {
-    const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+    const stamp = utc(new Date());
     const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//VP Wedding//Invitation//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
-    events.forEach((ev) => lines.push("BEGIN:VEVENT", `UID:${ev.id}-${ymd(ev.date)}@vikash-payal-wedding`, `DTSTAMP:${stamp}`,
-      `DTSTART;VALUE=DATE:${ymd(ev.date)}`, `DTEND;VALUE=DATE:${nextDay(ev.date)}`, `SUMMARY:${icsEsc(calTitle(ev))}`,
-      `DESCRIPTION:${icsEsc(calDetails(ev))}`, `LOCATION:${icsEsc(calLocation(ev))}`, "END:VEVENT"));
+    const alarm = (trig, ev, when) => ["BEGIN:VALARM", "ACTION:DISPLAY", `TRIGGER:${trig}`, `DESCRIPTION:${icsEsc(`${when}: ${ev.nameHi} · ${ev.nameEn} — ${ev.venueEn || ""} · 7 PM`)}`, "END:VALARM"];
+    events.forEach((ev) => { const r = calRange(ev);
+      lines.push("BEGIN:VEVENT", `UID:${ev.id}-${ymd(ev.date)}@vikash-payal-wedding`, `DTSTAMP:${stamp}`,
+        ...(r ? [`DTSTART:${r[0]}`, `DTEND:${r[1]}`] : [`DTSTART;VALUE=DATE:${ymd(ev.date)}`, `DTEND;VALUE=DATE:${nextDay(ev.date)}`]),
+        `SUMMARY:${icsEsc(calTitle(ev))}`, `DESCRIPTION:${icsEsc(calDetails(ev))}`, `LOCATION:${icsEsc(calLocation(ev))}`,
+        ...(r ? [...alarm("-P1D", ev, "Tomorrow · कल"), ...alarm("-PT3H", ev, "Today · आज")] : []), "END:VEVENT"); });
     lines.push("END:VCALENDAR");
     return "data:text/calendar;charset=utf-8," + encodeURIComponent(lines.join("\r\n"));
   };
-  const calButtons = (ev) => `
-    <div class="cal-btns">
-      <a class="btn btn--ghost" href="${googleCal(ev)}" target="_blank" rel="noopener">${A.icon("calendar")}<span>Google Calendar</span></a>
-      <a class="btn btn--ghost" href="${icsHref([ev])}" download="${ev.id}-vikash-payal.ics">${A.icon("download")}<span>Apple / iCal (.ics)</span></a>
-    </div>`;
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  const calButtons = (ev) => {
+    const ics = `<a class="btn ${isAndroid ? "btn--ghost" : "btn--maroon btn--remind"}" href="${icsHref([ev])}" download="${ev.id}-vikash-payal.ics" data-remind="${ev.id}">${A.icon(isAndroid ? "download" : "bell")}` +
+      (isAndroid ? `<span>Phone calendar (.ics)</span></a>` : `<span class="btn__2l"><span class="hi">याद दिलाएँ · Remind me</span><small>1 day &amp; 3 hours before</small></span></a>`);
+    const g = `<a class="btn ${isAndroid ? "btn--maroon btn--remind" : "btn--ghost"}" href="${googleCal(ev)}" target="_blank" rel="noopener" data-remind-g="${ev.id}">${A.icon(isAndroid ? "bell" : "calendar")}` +
+      (isAndroid ? `<span class="btn__2l"><span class="hi">याद दिलाएँ · Remind me</span><small>Google Calendar</small></span></a>` : `<span>Google Calendar</span></a>`);
+    return `<div class="cal-btns">${isAndroid ? g + ics : ics + g}</div>`;
+  };
+  // Upcoming timed events (Tilak & Wedding) that have not started yet
+  const remindEvents = () => C.events.filter((e) => e.showTime && evStart(e).getTime() > Date.now());
 
   /* ---------- WhatsApp ---------- */
   const pageUrl = () => /^https?:/.test(location.protocol) ? location.href.split("#")[0] : "";
@@ -338,7 +353,23 @@
       </div>
       <p class="cd__done" hidden>आज हमारा शुभ विवाह है ॥ शुभ मंगल ॥</p>
       <p class="cd__date reveal">${evById("wedding").dateEn} · ${evById("wedding").dayEn} · ${evById("wedding").dayHi}</p>
+      ${RemindBox()}
     </section>`;
+  }
+
+  // One tap adds every upcoming timed ceremony (Tilak & Wedding) with its alerts.
+  // Android's Google Calendar app cannot open .ics files, so Android gets the Google link first.
+  function RemindBox() {
+    const evs = remindEvents();
+    if (!evs.length) return "";
+    const names = evs.map((e) => e.nameHi).join(" और "), namesEn = evs.map((e) => e.nameEn.replace(" Ceremony", "")).join(" & ");
+    const ics = `<a class="btn ${isAndroid ? "btn--ghost" : "btn--maroon"} btn--remind" href="${icsHref(evs)}" download="vikash-payal-reminders.ics" data-remind="all">${A.icon("bell")}<span class="btn__2l"><span class="hi">याद दिलाएँ · Remind me</span><small>${isAndroid ? "Phone calendar (.ics) · both events" : "1 day &amp; 3 hours before"}</small></span></a>`;
+    const g = isAndroid ? `<a class="btn btn--maroon btn--remind" href="${googleCal(evs[0])}" target="_blank" rel="noopener" data-remind-g="${evs[0].id}">${A.icon("bell")}<span class="btn__2l"><span class="hi">याद दिलाएँ · Remind me</span><small>Google Calendar · ${evs[0].nameEn}</small></span></a>` : "";
+    return `
+      <div class="remind reveal">
+        <p class="remind__txt"><span class="hi">${names} की याद दिलाने के लिए एक टैप करें</span><span class="en">Get a reminder on your phone for the ${namesEn}</span></p>
+        <div class="remind__btns">${g}${ics}</div>
+      </div>`;
   }
 
   function CeremonyCard(e, upcomingId) {
@@ -579,6 +610,7 @@
       document.body.classList.remove("is-locked");
       document.body.classList.add("is-open");
       startPetals();
+      setTimeout(soonNotice, 1200);
       $("#main").focus({ preventScroll: true });
       if (location.hash && location.hash.length > 1) { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
     };
@@ -711,6 +743,16 @@
     setCd("h", pad(h), 1 - h / 24);
     setCd("m", pad(m), 1 - m / 60);
     setCd("s", pad(sec), 1 - sec / 60);
+  }
+
+  /* ---------- "Tilak is tomorrow / today" notice on the day before and the day of each timed ceremony (India time) ---------- */
+  function soonNotice() {
+    const istDay = (ms) => new Date(ms + 5.5 * 3600e3).toISOString().slice(0, 10);
+    const now = Date.now(), today = istDay(now), tomorrow = istDay(now + 86400e3);
+    const ev = C.events.find((e) => e.showTime && (e.date === today || e.date === tomorrow) && evStart(e).getTime() + 4 * 3600e3 > now);
+    if (!ev) return;
+    const isToday = ev.date === today;
+    toast(`🔔 ${isToday ? "आज" : "कल"} ${ev.nameHi} है — शाम 7 बजे, ${ev.venueHi} · ${ev.nameEn} is ${isToday ? "today" : "tomorrow"}, 7 PM at ${ev.venueEn}`, 9000);
   }
 
   /* ---------- Wedding-day celebration: marigold petals + gold sparkles (also previewable with ?celebrate) ---------- */
