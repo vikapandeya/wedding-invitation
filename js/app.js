@@ -329,7 +329,7 @@
   }
 
   function Countdown() {
-    const unit = (k, hi, en) => `<div class="cd__unit"><span class="cd__num" data-cd="${k}">00</span><span class="cd__lbl">${hi}<br>${en}</span></div>`;
+    const unit = (k, hi, en) => `<div class="cd__unit"><span class="cd__num" data-cdr="${k}"><b data-cd="${k}">00</b></span><span class="cd__lbl">${hi}<br>${en}</span></div>`;
     return `
     <section class="sec sec--ivory" id="countdown" aria-labelledby="cd-h">
       <header class="sec-head reveal"><h2 id="cd-h"><span class="hi hi--sm">शुभ विवाह में अब कुछ ही समय शेष...</span><span class="en">Countdown to the Wedding</span></h2>${A.divider()}</header>
@@ -419,7 +419,10 @@
 
   function HouseSection() {
     const visual = C.house.photo
-      ? `<img src="${esc(C.house.photo)}" alt="${esc(C.house.photoAlt)}" loading="lazy" decoding="async" width="1195" height="1316">`
+      ? `<div class="house__zoom"><img src="${esc(C.house.photo)}" alt="${esc(C.house.photoAlt)}" loading="lazy" decoding="async" width="1195" height="1316">` +
+        // fairy-light twinkles placed on the light strings in the photo (x%, y%)
+        [[10, 17], [25, 13], [40, 9], [55, 6], [68, 3], [82, 11], [91, 26], [12, 47], [31, 45], [50, 44], [70, 44], [86, 51], [5, 31], [96, 46], [27, 66], [45, 64], [68, 60]]
+          .map(([x, y], i) => `<i class="house__tw" style="left:${x}%;top:${y}%;--tw:${((i * 0.37) % 2.6).toFixed(2)}s"></i>`).join("") + `</div>`
       : A.house();
     return `
     <section class="sec sec--night" id="house" aria-labelledby="house-h">
@@ -684,28 +687,69 @@
   const cdEls = { d: $('[data-cd="d"]'), h: $('[data-cd="h"]'), m: $('[data-cd="m"]'), s: $('[data-cd="s"]') };
   const pad = (n) => String(n).padStart(2, "0");
   let cdTimer;
+  // Each number flips softly when it changes; a thin gold ring around it shows progress
+  // (seconds/minutes fill every minute/hour, hours fill over the day, days fill over the final 100 days)
+  function setCd(k, val, p) {
+    const el = cdEls[k];
+    if (el.textContent !== val) {
+      el.textContent = val;
+      if (!reduceMotion) { el.classList.remove("flip"); void el.offsetWidth; el.classList.add("flip"); }
+    }
+    el.parentElement.style.setProperty("--cdp", p.toFixed(4));
+  }
   function tick() {
     const diff = target - Date.now();
     if (diff <= 0) {
       clearInterval(cdTimer);
-      $(".cd").hidden = true; $(".cd__done").hidden = false; return;
+      $(".cd").hidden = true; $(".cd__done").hidden = false;
+      // Wedding-day surprise: within 36 hours of the muhurat, celebrate once per visit
+      if (diff > -36 * 3600e3) celebrateWhenSeen();
+      return;
     }
-    const s = Math.floor(diff / 1000);
-    cdEls.d.textContent = Math.floor(s / 86400);
-    cdEls.h.textContent = pad(Math.floor((s % 86400) / 3600));
-    cdEls.m.textContent = pad(Math.floor((s % 3600) / 60));
-    cdEls.s.textContent = pad(s % 60);
+    const s = Math.floor(diff / 1000), d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    setCd("d", String(d), Math.max(0, 1 - d / 100));
+    setCd("h", pad(h), 1 - h / 24);
+    setCd("m", pad(m), 1 - m / 60);
+    setCd("s", pad(sec), 1 - sec / 60);
+  }
+
+  /* ---------- Wedding-day celebration: marigold petals + gold sparkles (also previewable with ?celebrate) ---------- */
+  let celebrated = false;
+  function celebrate() {
+    if (celebrated || reduceMotion) return;
+    celebrated = true;
+    const box = document.createElement("div");
+    box.className = "celebrate"; box.setAttribute("aria-hidden", "true");
+    const cols = ["#F59E0B", "#FBBF24", "#F97316", "#FFD166", "#E8731A", "#C8344A"];
+    const n = window.innerWidth < 600 ? 46 : 80;
+    for (let i = 0; i < n; i++) {
+      const e = document.createElement("i");
+      const spark = i % 4 === 0;
+      e.className = spark ? "celebrate__spark" : "celebrate__petal";
+      e.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;--c:${cols[i % cols.length]};--t:${(2.6 + Math.random() * 2.4).toFixed(2)}s;--w:${(Math.random() * 1.2).toFixed(2)}s;--x:${(Math.random() * 120 - 60).toFixed(0)}px;--r:${(Math.random() * 720 - 360).toFixed(0)}deg;--s:${(0.7 + Math.random() * 0.7).toFixed(2)}`;
+      box.appendChild(e);
+    }
+    document.body.appendChild(box);
+    setTimeout(() => box.remove(), 7000);
+  }
+  function celebrateWhenSeen() {
+    const sec = $("#countdown");
+    if (!sec || !("IntersectionObserver" in window)) return celebrate();
+    const co = new IntersectionObserver((ents) => { if (ents.some((en) => en.isIntersecting) && !$(".opening:not([hidden])")) { co.disconnect(); celebrate(); } }, { threshold: 0.35 });
+    co.observe(sec);
   }
   tick(); cdTimer = setInterval(tick, 1000);
+  if (/[?&]celebrate\b/.test(location.search)) setTimeout(celebrate, 900);
 
   /* ---------- Petals (few, slow, CSS-driven) ---------- */
   function startPetals() {
     if (reduceMotion) return;
-    const box = $("#petals"), colors = ["#A8323E", "#C24A55", "#E0962F", "#D98A3A", "#F2D7C9"];
-    const n = window.innerWidth < 600 ? 7 : 11;
+    // Marigold (genda) petals in saffron & yellow, with an occasional rose petal
+    const box = $("#petals"), colors = ["#F59E0B", "#FBBF24", "#F97316", "#C8344A", "#FFC94A", "#E8731A"];
+    const n = window.innerWidth < 600 ? 8 : 12;
     for (let i = 0; i < n; i++) {
       const p = document.createElement("span");
-      p.className = "petal";
+      p.className = "petal" + (i % 6 === 3 ? " petal--rose" : i % 3 === 0 ? " petal--flower" : "");
       p.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;--c:${colors[i % colors.length]};--dur:${(14 + Math.random() * 10).toFixed(1)}s;--delay:${(-Math.random() * 20).toFixed(1)}s;--sway:${(20 + Math.random() * 40).toFixed(0)}px;--s:${(0.7 + Math.random() * 0.6).toFixed(2)}`;
       box.appendChild(p);
     }
@@ -869,14 +913,31 @@
     }
     if (VC && VC.namespace && vcEl && window.fetch) {
       const counted = store.get("vp-visit-counted") === "1";
+      // Count up from 0 the first time the number scrolls into view
+      const countUp = (b, to) => {
+        if (reduceMotion || !("IntersectionObserver" in window) || to < 2) { b.textContent = to.toLocaleString("en-IN"); return; }
+        b.textContent = "0";
+        const vo = new IntersectionObserver((ents) => {
+          if (!ents.some((en) => en.isIntersecting)) return;
+          vo.disconnect();
+          const t0 = performance.now(), dur = Math.min(1800, 700 + to * 25);
+          const step = (t) => {
+            const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+            b.textContent = Math.round(to * e).toLocaleString("en-IN");
+            if (k < 1) requestAnimationFrame(step); else vcEl.classList.add("is-done");
+          };
+          requestAnimationFrame(step);
+        }, { threshold: 0.6 });
+        vo.observe(vcEl);
+      };
       const op = isLocal || counted ? "get" : "hit";
       fetch(`${VC.api}/${op}/${encodeURIComponent(VC.namespace)}/${encodeURIComponent(VC.key)}`, { cache: "no-store" })
         .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
         .then((d) => {
           if (op === "hit") store.set("vp-visit-counted", "1");
           if (typeof d.value !== "number" || d.value < 1) return;
-          $("b", vcEl).textContent = d.value.toLocaleString("en-IN");
           vcEl.hidden = false;
+          countUp($("b", vcEl), d.value);
         })
         .catch(() => {}); // counter is optional — stay hidden if the service is unreachable
     }

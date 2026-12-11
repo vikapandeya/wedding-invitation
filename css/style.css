@@ -1175,3 +1175,91 @@ h1, h2, h3, .sp__hi, .sp__intro, .house__text p, .message__hi { text-wrap: balan
 @media (max-height: 900px) { .opening__inner--guest .monogram--opening.monogram--logo { position: fixed; top: 10px; left: 12px; z-index: 3; margin: 0; width: 88px; } }
 @media (max-height: 900px) and (min-width: 768px) { .opening__inner--guest .monogram--opening.monogram--logo { top: 16px; left: 22px; width: 108px; } }
 @media (max-height: 560px) { .opening__inner--guest .monogram--opening.monogram--logo { width: 64px; top: 6px; left: 8px; } }
+
+/* ==========================================================
+   v4 motion polish
+   ========================================================== */
+/* 1 · Petals drift behind the text & cards (still over section backgrounds) */
+.petals { z-index: 0; }
+.sec > :not(.toran):not(.hero__mandala):not(.lantern), .hero > :not(.toran):not(.hero__mandala):not(.lantern), .footer > :not(.footer__mandala) { position: relative; z-index: 1; }
+
+/* 9 · Marigold (genda) petals: rounded, frilled, lit from the centre */
+.petal { width: 13px; height: 15px; opacity: .8; border-radius: 50% 50% 45% 45% / 62% 62% 38% 38%;
+  background: radial-gradient(circle at 50% 85%, rgba(255,240,190,.9) 0 18%, transparent 55%), var(--c);
+  -webkit-mask: radial-gradient(circle at 20% 4%, transparent 2.6px, #000 3px), radial-gradient(circle at 50% 0, transparent 2.6px, #000 3px), radial-gradient(circle at 80% 4%, transparent 2.6px, #000 3px);
+  -webkit-mask-composite: source-in; mask-composite: intersect; }
+.petal--rose { width: 12px; height: 16px; opacity: .6; border-radius: 80% 10% 80% 10%; background: var(--c); -webkit-mask: none; mask: none; }
+.petal--flower { width: 18px; height: 18px; border-radius: 50%; opacity: .85; -webkit-mask: none; mask: none;
+  background: radial-gradient(circle, #FFE7A3 0 14%, transparent 15%), repeating-conic-gradient(from 0deg, var(--c) 0 16deg, color-mix(in srgb, var(--c) 72%, #8a3b00) 16deg 30deg); }
+
+/* 2 · Section dividers draw themselves in from the centre */
+.sec-head.reveal .divider { clip-path: inset(0 50% 0 50%); transition: clip-path 1.3s cubic-bezier(.16,1,.3,1) .35s; }
+.sec-head.reveal.in .divider { clip-path: inset(0 0 0 0); }
+.sec-head .divider path:nth-of-type(3) { transform-box: fill-box; transform-origin: center; transition: transform 1s cubic-bezier(.3,1.4,.5,1) .3s; }
+.sec-head.reveal:not(.in) .divider path:nth-of-type(3) { transform: rotate(-135deg) scale(.3); }
+
+/* 2 · Varied entrances instead of the same fade-up everywhere */
+#family .grid-2 > .reveal:not(.in):nth-child(odd) { transform: translate3d(-26px, 0, 0); }
+#family .grid-2 > .reveal:not(.in):nth-child(even) { transform: translate3d(26px, 0, 0); }
+.tl__item.reveal:not(.in) { transform: translate3d(24px, 0, 0); }
+#venue .venue.reveal:not(.in) { transform: scale(.92); }
+.house.reveal:not(.in) { transform: scale(.94); filter: blur(10px); }
+.blessing.reveal:not(.in) { transform: translate3d(0, -18px, 0); }
+.cd.reveal:not(.in) { transform: scale(.9); }
+
+/* 3 · Countdown: gold progress ring + soft flip when a number changes */
+@property --cdp { syntax: "<number>"; inherits: true; initial-value: 0; }
+.cd__num { position: relative; transition: --cdp .6s ease; perspective: 300px; }
+.cd__num::before { content: ""; position: absolute; inset: -5px; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(var(--gold-ink, #A87C2A) calc(var(--cdp) * 1turn), rgba(201,162,74,.18) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); }
+.cd__num b { display: inline-block; font: inherit; }
+.cd__num b.flip { animation: cdFlip .5s cubic-bezier(.2,.9,.3,1.2); }
+@keyframes cdFlip { 0% { transform: rotateX(80deg) translateY(-4px); opacity: .2; } 100% { transform: none; opacity: 1; } }
+
+/* 4 · Wedding-day celebration */
+.celebrate { position: fixed; inset: 0; z-index: 150; pointer-events: none; overflow: hidden; }
+.celebrate__petal, .celebrate__spark { position: absolute; top: -24px; animation: celeFall var(--t) cubic-bezier(.3,.1,.5,1) var(--w) both; }
+.celebrate__petal { width: 14px; height: 16px; border-radius: 50% 50% 45% 45% / 62% 62% 38% 38%; background: radial-gradient(circle at 50% 85%, rgba(255,240,190,.9) 0 18%, transparent 55%), var(--c); }
+.celebrate__spark { width: 12px; height: 12px; background: linear-gradient(135deg, #FFF4C8, #E8C878 55%, #C9A24A);
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); filter: drop-shadow(0 0 4px rgba(255,214,140,.9)); }
+@keyframes celeFall {
+  0% { transform: translate3d(0, 0, 0) rotate(0) scale(var(--s)); opacity: 0; }
+  8% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translate3d(var(--x), 105vh, 0) rotate(var(--r)) scale(var(--s)); opacity: 0; }
+}
+
+/* 5 · Wedding home: slow zoom + twinkling fairy lights */
+.house__zoom { position: relative; overflow: hidden; border-radius: 152px 152px 4px 4px; }
+.house__zoom img { display: block; transform-origin: 50% 60%; animation: houseZoom 26s ease-in-out infinite alternate; }
+@keyframes houseZoom { 0% { transform: scale(1); } 100% { transform: scale(1.09) translate3d(0, -1.5%, 0); } }
+.house__tw { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle, #FFFBE6 0 18%, rgba(255,214,120,.85) 30%, transparent 70%);
+  animation: houseTw 2.6s ease-in-out var(--tw) infinite; }
+.house__tw::after { content: ""; position: absolute; inset: -5px; background: linear-gradient(90deg, transparent 44%, rgba(255,240,200,.9) 50%, transparent 56%), linear-gradient(0deg, transparent 44%, rgba(255,240,200,.9) 50%, transparent 56%); }
+@keyframes houseTw { 0%, 100% { opacity: 0; transform: scale(.4); } 45% { opacity: .95; transform: scale(1); } 60% { opacity: .7; transform: scale(.85) rotate(20deg); } }
+@media (prefers-reduced-motion: reduce) { .house__tw { display: none; } }
+
+/* 6 · Seven vows: each step slides in from alternate sides, the footprint steps in, then the card glows gold */
+.sp__step.reveal:not(.in):nth-child(odd) { transform: translate3d(-24px, 0, 0); }
+.sp__step.reveal:not(.in):nth-child(even) { transform: translate3d(24px, 0, 0); }
+.sp__foot svg { transition: opacity .6s ease calc(var(--d, 0s) + .4s), transform .7s cubic-bezier(.3,1.5,.5,1) calc(var(--d, 0s) + .4s); }
+.sp__step.reveal:not(.in) .sp__foot svg { opacity: 0; transform: translateY(14px) scale(.7); }
+.sp__foot b { transition: transform .5s cubic-bezier(.3,1.6,.5,1) calc(var(--d, 0s) + .75s); }
+.sp__step.reveal:not(.in) .sp__foot b { transform: scale(0); }
+.sp__step.in { animation: spGlow 1.8s ease-out calc(var(--d, 0s) + .7s) 1; }
+@keyframes spGlow { 35% { box-shadow: 0 0 0 2px rgba(201,162,74,.55), 0 0 26px rgba(232,180,80,.5); border-color: var(--gold); } }
+
+/* 7 · "Next · अगला" badge: soft glow + light sweep */
+.tl__card .badge { overflow: hidden; animation: badgeGlow 2.8s ease-in-out infinite; }
+.tl__card .badge::after { content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 30%; transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.75), transparent); animation: badgeSweep 2.8s ease-in-out infinite; }
+@keyframes badgeGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(232,180,80,0); } 50% { box-shadow: 0 0 0 3px rgba(232,180,80,.25), 0 0 14px rgba(232,180,80,.65); } }
+@keyframes badgeSweep { 0%, 40% { left: -40%; } 75%, 100% { left: 120%; } }
+
+/* 8 · Visitor count: brief gold pop when the count-up finishes */
+.footer__visits.is-done b { display: inline-block; animation: vcPop .6s cubic-bezier(.3,1.6,.5,1); }
+@keyframes vcPop { 50% { transform: scale(1.25); color: #FFE7A3; } }
+/* Side-slide entrances must never widen the page on phones */
+.sec { overflow-x: clip; }
